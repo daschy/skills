@@ -63,7 +63,7 @@ if [[ "$preserve_prod_config" == 1 ]]; then
   [[ "$source_version" == "$version" ]] || { printf 'Merged source version differs from requested image\n' >&2; exit 1; }
   prs=$(gh api "repos/daschy/server-myapps/commits/$release_commit/pulls")
   pr_number=$(jq -er --arg commit "$release_commit" '[.[] | select(.merged_at != null and .base.ref == "main" and .merge_commit_sha == $commit)] | if length == 1 then .[0].number else error("Expected one merged source PR") end' <<< "$prs")
-  release_pr=$(gh pr view "$pr_number" --repo daschy/server-myapps --json number,url,state,baseRefName,mergeCommit,files)
+  release_pr=$(gh pr view "$pr_number" --repo daschy/server-myapps --json number,url,state,baseRefName,mergeCommit,changedFiles,files)
 fi
 inspection=$(myapp_json make inspection \
   --name "$name" --version "$version" --release-commit "$release_commit" \

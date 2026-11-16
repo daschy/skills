@@ -19,7 +19,7 @@ missing=()
 for command in bash python3 rg curl ssh scp diff flock gh jq; do
   command -v "$command" >/dev/null 2>&1 || missing+=("$command")
 done
-[[ -f "$SCRIPT_DIR/json-helper.py" ]] || missing+=("myapp-cicd JSON helper")
+[[ -f "$SCRIPT_DIR/json-helper.py" ]] || missing+=("MyApps Factory JSON helper")
 if (( ${#missing[@]} > 0 )); then
   printf 'Harness prerequisites missing: %s\n' "${missing[*]}" >&2
   exit 1

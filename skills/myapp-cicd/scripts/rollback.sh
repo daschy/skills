@@ -52,10 +52,7 @@ if [[ -f "$pending_file" ]]; then
   myapp_json validate rollback "$name" <<< "$pending_json"
   backup_dir=$(myapp_json get .backup_dir --empty <<< "$pending_json")
   MYAPP_CADDY_ORIGINAL=$(myapp_json get .caddy_original --empty <<< "$pending_json")
-  [[ -n "$backup_dir" && -n "$MYAPP_CADDY_ORIGINAL" && -f "$MYAPP_CADDY_ORIGINAL" ]] || {
-    printf 'Pending rollback is missing its original snapshot; do not resume it\n' >&2
-    exit 1
-  }
+  myapp_validate_pending_paths "$name" rollback "$backup_dir" "$MYAPP_CADDY_ORIGINAL" || exit 1
   export MYAPP_CADDY_ORIGINAL
   [[ "$confirm_caddy_reload" == 1 ]] || {
     printf 'awaiting-caddy-reload: reload host Caddy, then rerun rollback %s --confirm-caddy-reload\n' "$name" >&2
@@ -65,6 +62,10 @@ fi
 record=$(myapp_ssh prod cat "/mnt/apps-my/$name/state/deployment.json")
 current_version=$(myapp_json get .version --empty <<< "$record")
 current_digest=$(myapp_json get .digest --empty <<< "$record")
+if [[ -n "$current_version" && ! "$current_version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+  printf 'Production deployment record has an invalid current version\n' >&2
+  exit 1
+fi
 previous_version=$(myapp_json get .previous_version --empty <<< "$record")
 previous_digest=$(myapp_json get .previous_digest --empty <<< "$record")
 health_marker=$(myapp_json get .previous_public_health_marker --empty <<< "$record")

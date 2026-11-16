@@ -24,6 +24,10 @@ or recovering a previous conversation is not needed to understand the flow.
   before invoking it, and retain every Factory release gate.
 - This guide: package boundary and runtime input requirements.
 
+The bundled adapter accepts a candidate PR only when every changed path is under
+the selected `app-<name>/` directory. Submit shared workflow or infrastructure
+changes separately; do not bundle another app's changes into that candidate.
+
 These documents are normative instructions, not claims that an integration or
 privileged operation has been installed, executed or verified.
 
