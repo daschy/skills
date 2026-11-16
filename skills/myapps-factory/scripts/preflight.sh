@@ -24,7 +24,8 @@ if (( ${#missing[@]} > 0 )); then
   printf 'Harness prerequisites missing: %s\n' "${missing[*]}" >&2
   exit 1
 fi
-for variable in MYAPP_SKILL_DIR MYAPP_SSH_USER MYAPP_SSH_KEY MYAPP_KNOWN_HOSTS MYAPP_CADDY_IMAGE; do
+MYAPP_SKILL_DIR=${MYAPP_SKILL_DIR:-$(cd "$SCRIPT_DIR/.." && pwd -P)}
+for variable in MYAPP_SSH_USER MYAPP_SSH_KEY MYAPP_KNOWN_HOSTS MYAPP_CADDY_IMAGE; do
   [[ -n "${!variable:-}" ]] || { printf 'Harness variable missing: %s\n' "$variable" >&2; exit 1; }
 done
 case "$scope" in

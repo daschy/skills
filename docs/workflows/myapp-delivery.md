@@ -191,8 +191,8 @@ production.
    unavailable; Zosia does not start VMs.
 3. Serialize operations that mutate the shared working tree. Fetch `main` and
    create or reuse a short-lived branch in `/mnt/server/workspace/`. Run the
-   fetch (and any later GitHub-facing Git command) through
-   `/mnt/skills/myapps-factory/scripts/dev-git.sh`; it forwards Hermes's ephemeral
+   fetch (and any later GitHub-facing Git command) through the installed
+   MyApps Factory package's `dev-git.sh` helper; it forwards Hermes's ephemeral
    credential and leaves the checkout's SSH remote unchanged.
 4. For a new app, scaffold from the monorepo's configuration and pipeline
    templates. Keep the app self-contained under `app-<name>/`.

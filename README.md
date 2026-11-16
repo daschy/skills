@@ -48,6 +48,7 @@ python3 .agents/tools/test_myapps_factory_package.py
 
 ## Server integration reference
 
-The server-specific MyApps deployment contract is maintained in
-[docs/workflows/myapp-delivery.md](docs/workflows/myapp-delivery.md). It describes
-the `daschy/server` infrastructure and is separate from the installable workflow.
+The server-specific MyApps workflow and setup guides are maintained in
+[docs/workflows/myapp-delivery.md](docs/workflows/myapp-delivery.md) and
+[docs/workflows/myapp-cutover.md](docs/workflows/myapp-cutover.md). They describe
+the `daschy/server` infrastructure and are separate from the installable skill.
