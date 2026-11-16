@@ -5,7 +5,7 @@ Installable skills for Codex and Hermes, copied from the former `.agents/skills`
 - **myapp-cicd** — MyApps development, testing, deployment, and troubleshooting.
 - **myapps-factory** — a tech-agnostic MyApp workflow from story through verified release.
 
-Each skill keeps its supporting references and scripts in its directory.
+Each skill keeps its supporting references and scripts in its directory. The maintenance checks are outside the installable skills.
 
 ## Codex
 
@@ -34,3 +34,11 @@ hermes -p engineer skills install daschy/skills/myapps-factory
 ```
 
 Adding the repository to Codex or Hermes does not run its scripts or authorize deployment actions.
+
+## Repository checks
+
+```sh
+bash .agents/tests/run-myapp-cicd.sh
+python3 .agents/tools/validate_myapps_factory_package.py skills/myapps-factory
+python3 .agents/tools/test_myapps_factory_package.py
+```
