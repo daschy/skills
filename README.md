@@ -45,3 +45,9 @@ bash .agents/tests/run-myapp-cicd.sh
 python3 .agents/tools/validate_myapps_factory_package.py skills/myapps-factory
 python3 .agents/tools/test_myapps_factory_package.py
 ```
+
+## Server integration reference
+
+The server-specific MyApps deployment contract is maintained in
+[docs/workflows/myapp-delivery.md](docs/workflows/myapp-delivery.md). It describes
+the `daschy/server` infrastructure and is separate from the installable workflow.
