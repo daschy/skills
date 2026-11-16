@@ -2,8 +2,10 @@
 
 Installable skills for Codex and Hermes, copied from the former `.agents/skills` packages in `daschy/server-myapps`.
 
-- **myapp-cicd** — MyApps development, testing, deployment, and troubleshooting.
 - **myapps-factory** — a tech-agnostic MyApp workflow from story through verified release.
+- **myapp-cicd (deprecated)** — the legacy project-specific workflow package, retained for compatibility.
+
+Use **myapps-factory** for new work. The deprecated package remains available to existing users.
 
 Each skill keeps its supporting references and scripts in its directory. The maintenance checks are outside the installable skills.
 
@@ -26,12 +28,13 @@ hermes -p engineer skills tap add daschy/skills
 hermes -p engineer skills tap list
 ```
 
-Private taps require a `GITHUB_TOKEN` available to the Hermes process. Adding the tap registers the source; install either skill separately when wanted:
+Private taps require a `GITHUB_TOKEN` available to the Hermes process. Adding the tap registers the source; install the active workflow package when needed:
 
 ```sh
-hermes -p engineer skills install daschy/skills/myapp-cicd
 hermes -p engineer skills install daschy/skills/myapps-factory
 ```
+
+`myapp-cicd` is deprecated and is not recommended for new installations.
 
 Adding the repository to Codex or Hermes does not run its scripts or authorize deployment actions.
 

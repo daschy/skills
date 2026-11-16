@@ -1,10 +1,12 @@
 ---
 name: myapp-cicd
-description: Use for MyApp/MyApps development, testing, deployment, and troubleshooting. Do NOT use for other services or VM lifecycle.
+description: Deprecated and retained for compatibility. Use myapps-factory for new MyApp development, testing, deployment, or troubleshooting work.
 compatibility: Requires Bash, Python 3, authenticated `gh` (`GH_TOKEN` or `GITHUB_TOKEN`), SSH, and `MYAPP_*` variables. The agent has VM-only access; Project 7 writes require the authorized Zosia identity.
 ---
 
 # MyApp CI/CD
+
+> Deprecated: use `myapps-factory` for new work. This package remains available for compatibility with existing users.
 
 The workflow and its helpers are in this package; app code and templates are in
 `daschy/server-myapps`. No chat history or external skill is required. Set
