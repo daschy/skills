@@ -37,7 +37,7 @@ Before executing a stage, establish these through authenticated user intent,
 trusted operator configuration and the selected app's own project information:
 
 - app identity and approved source/repository boundaries;
-- tracker repository/project and exact story/PR where applicable;
+- tracker repository/project and exact story/change request where applicable;
 - authorized actors and human release/migration approvers;
 - the project's build, meaningful tests, acceptance, release and recovery methods;
 - dev/test and production targets, actual identity observations and owned resources;

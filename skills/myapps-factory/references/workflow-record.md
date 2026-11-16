@@ -19,6 +19,11 @@ deduplication key. Link related records instead of opening a second run for the
 same intent. Record pause/cancel/rework requests and the stage at which they took
 effect. Missing identity or uncertain ownership blocks mutation.
 
+Record the selected tracker's exact state mapping for intake, active work,
+test-ready, paused, resume-eligible and complete stages. Use those project-defined
+values for transitions and record the readback; an unmapped required transition is
+a tracker blocker.
+
 ## Intent and project discovery
 
 Preserve the literal request, acceptance outcomes, behavior to retain, project
@@ -131,10 +136,10 @@ execution evidence, verdict, findings and dispositions. Builder self-assessment 
 not independent review. Keep original failed reports visible.
 
 For release authority, record the authenticated authorized human, explicit release
-instruction or formal GitHub review, exact story/PR, approved candidate and
-configuration, and validity/invalidation state. Record migration approval and the
-tested recovery plan separately when applicable. A lane never substitutes for an
-approval record.
+instruction or formal source-host review that project policy recognizes, exact
+story/change request, approved candidate and configuration, and validity/invalidation
+state. Record migration approval and the tested recovery plan separately when
+applicable. A tracker lane never substitutes for an approval record.
 
 ## Failures, checkpoints and restoration
 
@@ -145,8 +150,9 @@ an unknown external mutation; do not blindly retry the latter.
 
 Before resuming an uncertain operation, reconcile the exact target and checkpoint.
 Record successful readback, unresolved state and next required action. Preserve
-story/PR/branch/evidence on pause or cancel. Restore records through their normal
-supported mechanism; never erase them to unlock an app or manufacture progress.
+story/change-request/branch/evidence on pause or cancel. Restore records through
+their normal supported mechanism; never erase them to unlock an app or manufacture
+progress.
 
 For reproducibility, preserve the relevant procedure/version and artifact/source
 identifiers or hashes, plus restoration instructions appropriate to the chosen

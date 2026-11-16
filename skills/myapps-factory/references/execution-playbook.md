@@ -149,10 +149,10 @@ Follow this development sequence using a **normal, non-draft PR**:
    review. Health/landing checks are useful observations, not substitutes
    for meaningful tests, real UI behavior or fresh-context review.
 
-**Ready for Test only when:** every mandatory core gate and project-required check
-has passed for the current candidate, both story/PR evidence publications are read
-back, and the exact Test transition is confirmed. A deployed dev instance is not
-itself Test readiness.
+**Ready for the mapped test-ready state only when:** every mandatory core gate and
+project-required check has passed for the current candidate, both story/change
+request evidence publications are read back, and the exact mapped tracker
+transition is confirmed. A deployed dev instance is not itself test readiness.
 
 ## D. Resume at the earliest unmet gate
 
@@ -222,8 +222,8 @@ self-contained package. Confirm:
 
 - it fits the actual project and stage, with identities/paths/platform choices
   selected by trusted configuration rather than inherited defaults;
-- its PR, Test/Done, approval, migration, ownership and data rules match the current
-  flow, not superseded legacy behavior;
+- its change request, mapped test-ready/completion states, approval, migration,
+  ownership and data rules match the current flow, not superseded legacy behavior;
 - credentials and host capabilities remain outside app/model execution;
 - pending operations preserve original snapshots and reconcile unknown outcomes;
 - failure/recovery, cleanup and external writes have truthful observed outcomes;

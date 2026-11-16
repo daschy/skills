@@ -10,12 +10,13 @@ trusted coordination; missing capabilities block the affected action.
 Before merging or deploying, establish all of the following:
 
 1. Every mandatory verification gate passed for the current candidate/configuration;
-   evidence is published and read back on both the exact story and PR.
+   evidence is published and read back on both the exact story and change request.
 2. The selected app remains reserved to this story, and no pause, cancel, rework or
    material candidate/configuration change invalidated readiness or approval.
-3. An authorized human explicitly instructed release of this story/PR in chat, or
-   supplied a formal approved GitHub PR review treated as release authorization.
-   An ordinary comment, lane transition, agent review or unrelated approval fails.
+3. An authorized human explicitly instructed release of this story/change request
+   in the configured channel, or supplied a formal review that project policy
+   recognizes as release authorization. An ordinary comment, tracker transition,
+   agent review or unrelated approval fails.
 4. The app's actual merge/build/deploy/verify/recovery procedures, target identity,
    narrowly scoped permissions and limits have been discovered and authorized.
 5. Any change to an existing production database has **separate explicit migration
@@ -28,7 +29,27 @@ model response, a bundled script, or a working dev deployment.
 
 ### Existing production baseline
 
-Before the first production mutation for an existing app, verify the current target identity, public DNS/TLS/HTTPS, health and app-specific identity through the effective public route; inspect the direct backend separately. Compare the live artifact/version/commit/tree and effective configuration with the deployment record and confirm that the recorded previous verified artifact/configuration is the actual safe recovery target. A mismatch or unverified recovery identity blocks mutation until reconciled through a project-owned procedure. Reconciliation means independently establishing the live artifact, effective configuration, public identity and safe recovery target, then using that approved procedure to resolve the live-versus-recorded difference; it does not mean rewriting deployment state merely to make a gate pass. Inspect first through project-owned read-only interfaces. If no approved reconciliation procedure exists, stop and report the exact mismatches and ask the designated production owner to provide or approve one. Never manually overwrite the deployment record or rerun deploy/rollback to force alignment; if the candidate artifact is already live while the record is stale, treat it as an unknown or partial operation and apply the same reconciliation gate before retrying or claiming success. If the public route returns 5xx while the container or direct backend is healthy, stop before merge/deploy and diagnose the route/upstream through approved controls. Do not deploy in the hope of repairing a pre-existing public outage. If the previous deployment record lacks public markers, discover them from the live current route and preserve those recovery expectations before mutation; never infer old markers from the candidate.
+Before the first production mutation for an existing app:
+
+- **Target identity:** verify the effective public route's DNS/TLS/HTTPS, health and
+  app-specific identity; inspect the direct backend separately.
+- **Recovery target:** compare the live artifact/version/commit/tree and effective
+  configuration with the deployment record. Confirm the recorded previous
+  artifact/configuration is a safe recovery target.
+- **Mismatch:** stop mutation until an approved project procedure reconciles live
+  identity/configuration with the record. Reconciliation establishes the live
+  artifact, effective configuration, public identity and safe recovery target; it
+  never rewrites the record merely to pass a gate. Inspect through read-only
+  project interfaces first.
+- **No procedure:** report the exact mismatch and ask the designated production
+  owner to provide or approve a reconciliation procedure.
+- **Unknown outcome:** if the candidate is live while its record is stale, treat it
+  as a partial/unknown operation. Reconcile before retrying or claiming success.
+- **Route failure:** if the public route returns 5xx while the container or direct
+  backend is healthy, diagnose the route/upstream before merge or deploy. Do not
+  deploy to repair a pre-existing public outage.
+- **Missing recovery markers:** discover them from the live route and preserve them
+  before mutation; never infer the previous release's markers from the candidate.
 
 ### First release or missing previous-deployment evidence
 
@@ -84,15 +105,16 @@ scoped mechanism. Serialize shared routing/infrastructure changes, apply the
 required validation and reload procedure, and verify the effective result. Do not
 expose a general host command capability to app code or a builder agent.
 
-## Production verification and Done
+## Production verification and completion
 
 Obtain a candidate-bound read-only QA report from the configured independent
 reviewer after production deployment. QA may check health, release identity,
 DNS/TLS/HTTPS and configured critical journeys without production writes. Report
 write-dependent checks as skipped and unverified. A required journey without a
-documented passing read-only equivalent keeps `Done` blocked. Engineer publishes
-and reads back the QA report on the exact PR and story; QA cannot alter tracker
-state, repair production or approve release.
+documented passing read-only equivalent keeps the mapped completion transition
+blocked. Publish and read back the QA report on the exact change request and story
+using the workflow-record contract; QA cannot alter tracker state, repair production
+or approve release.
 
 Verify actual released source/artifact, configuration, target environment, health
 and app identity. Exercise the configured critical journeys using production-safe
@@ -106,10 +128,10 @@ retain pending or failed operation evidence separately.
 Only after production verification succeeds:
 
 - record/read back the production evidence and release outcome;
-- move the exact story to `Done` and verify that transition;
+- move the exact story to its mapped completion state and verify that transition;
 - release its app reservation according to the project's coordination procedure.
 
-Unknown or failing production state is not Done. A healthy endpoint from another
+Unknown or failing production state is not complete. A healthy endpoint from another
 app/version, a deployment acknowledgment or a build-only result cannot substitute.
 
 ## Post-release housekeeping
@@ -155,14 +177,16 @@ production-data deletion remain outside this workflow's initial scope.
 
 ## Rework while waiting for release
 
-An authenticated explicit user change request, or a formal `Changes requested`
-review by an authorized human, starts rework. Reuse the same story, PR and branch;
-return to `In Progress`; invalidate the old verification/approval; implement the
-feedback and repeat every verification gate before returning to `Test`.
+An authenticated explicit user change request, or a formal changes-requested
+review by an authorized human, starts rework. Reuse the same story, change request
+and branch; return to the mapped active-work state; invalidate the old verification/
+approval; implement the feedback and repeat every verification gate before returning
+to the mapped test-ready state.
 
-An ordinary PR comment does not automatically start rework. New code/configuration
-cannot inherit approval from an older candidate. Production stays unchanged until
-the new verified candidate receives valid release authorization.
+An ordinary change-request comment does not automatically start rework. New
+code/configuration cannot inherit approval from an older candidate. Production
+stays unchanged until the new verified candidate receives valid release
+authorization.
 
 ## Pause, resume and cancel
 
@@ -171,15 +195,17 @@ request and trusted context before applying it. If the target or authority is
 ambiguous, ask which story is meant and take no control action. A channel name or
 unrelated project item cannot supply authorization for another story.
 
-- **Pause:** an authenticated pause request or moving the story to `Todo` prevents
-  new work at the next safe checkpoint. Keep its reservation/evidence and expose the
-  paused checkpoint. Other eligible apps may continue.
+- **Pause:** an authenticated pause request or moving the story to its configured
+  paused state prevents new work at the next safe checkpoint. Keep its
+  reservation/evidence and expose the paused checkpoint. Other eligible apps may
+  continue.
 - **Resume:** reconcile actual story, candidate, owner, approvals, prerequisites
-  and external state. For an eligible paused story in `Todo`, use the authorized
-  tracker operation to return that exact story to `In Progress` and read it back
-  before processing. Continue at its recorded unmet checkpoint, not a new run or
-  implementation from scratch. If it was awaiting approval, recheck the same
-  candidate's gates and return to `Test` to wait rather than changing its code.
+  and external state. For a paused story whose current state is mapped as
+  resume-eligible, use the authorized tracker operation to return that exact story
+  to its mapped active-work state and read it back before processing. Continue at
+  its recorded unmet checkpoint, not a new run or implementation from scratch. If
+  it was awaiting approval, recheck the same candidate's gates and return to the
+  mapped test-ready state to wait rather than changing its code.
   Unanswered product decisions, another app owner, unknown mutation outcomes or
   unresolved recovery keep it blocked. Resume does not restore canceled/revoked
   release authority or itself authorize any production action.
@@ -197,9 +223,11 @@ Discover the app's configured health and critical journeys; do not impose a moni
 vendor, runtime, deployment platform or universal endpoint.
 
 Checks are observational and production-safe. On a regression, create or update a
-deduplicated GitHub incident story, attach actual evidence and notify the user.
-New incident stories start in `Todo`; entering `In Progress` starts the normal
-implementation/verification flow with its ownership and approval gates.
+deduplicated incident record in the configured tracker, attach actual evidence and
+notify the user.
+New incident stories start in the project's configured unstarted state; entering
+the mapped active-work state starts the normal implementation/verification flow
+with its ownership and approval gates.
 
 Discover and record the project's incident deduplication rule before enabling
 checks. It must identify the selected app and regression/journey well enough to

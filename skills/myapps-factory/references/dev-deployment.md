@@ -100,8 +100,8 @@ change invalidates only its affected evidence and requires the applicable checks
 again; changing documentation does not require rebuilding an unchanged app.
 Separate runtime verified, route persisted, activation pending, and full story
 acceptance. Lead with a verified usable URL. A direct dev URL is not proof the
-friendly HTTPS route is live. Keep the story out of Test until its required
-acceptance and independent review gates pass.
+friendly HTTPS route is live. Keep the story out of its mapped test-ready state
+until its required acceptance and independent review gates pass.
 
 A tool denial or approval timeout is not a code defect. Respect that decision;
 a fresh user instruction permits reconciled resumption but does not disable

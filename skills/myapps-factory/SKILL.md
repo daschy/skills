@@ -1,6 +1,6 @@
 ---
 name: myapps-factory
-description: Run a tech-agnostic MyApp workflow from chat or GitHub story through verified PR, human-approved release, and production verification.
+description: Use when creating or changing a MyApp from chat or an existing tracker story; guides verified development through human-approved release.
 license: UNLICENSED
 compatibility: Requires trusted app and tracker context, project-owned instructions, and explicitly authorized capabilities for each executed stage. Missing capabilities block that stage.
 metadata:
@@ -11,9 +11,9 @@ metadata:
 
 # MyApps Factory — workflow and guardrails
 
-Use for **creating or changing a selected MyApp**. A chat request creates a GitHub
-story; that story then follows the same path as an existing story entering
-`In Progress`. This is not a general infrastructure-administration skill.
+Use for **creating or changing a selected MyApp**. A chat request creates a story
+in the project's configured tracker; that story then follows the same path as an
+existing eligible story. This is not a general infrastructure-administration skill.
 
 **The flow defines what must happen and what must be proven. The project defines
 how.** Discover the app's language, frameworks, test tools, storage, build, hosting,
@@ -92,14 +92,18 @@ from trusted operator context rather than hardcoded here.
 
 ### 1. Accept or resume the selected story
 
-For chat, create the story in the configured repository/project and read it back
-before accepting work. When that story is eligible and its app reservation is held,
-move the exact story to `In Progress` through the authorized tracker operation and
-read back the transition before any app-source/environment mutation. If ownership
-is unavailable, keep it queued rather than starting competing work. For backlog
-input, verify the exact story and its `In Progress` eligibility. Both inputs then
-use the same owned run and gates. Deduplicate repeated events, including lane
-changes the agent produced. Confirm applicable blockers are complete.
+For chat, confirm the trusted tracker/repository and deduplication key before
+creating a story; if the target is unknown, stop before creating it. Read a created
+story back before accepting work. For backlog input, verify the exact story and its
+eligibility. When eligible and its app reservation is held, resolve the active-work
+state from trusted project configuration. If it is unmapped, leave the story at its
+current state and block app mutation. Otherwise move the exact story to that state
+through the authorized tracker operation and read back the transition before any
+app-source/environment mutation.
+If ownership is unavailable, keep the story queued rather than starting competing
+work. Both inputs then follow the same owned run and gates. Deduplicate repeated
+events, including lane changes the agent produced. Confirm applicable blockers are
+complete.
 
 On resume, inspect the durable checkpoint and exact remote state before another
 action. Preserve the existing story, PR, branch, evidence and app owner. Acquire
@@ -119,6 +123,11 @@ behavior to preserve, build and meaningful test methods, acceptance capabilities
 dev/test deployment and identity mechanism, configured QA reviewer and its
 environment-specific permissions, release artifact/production/recovery procedure,
 scoped permissions, approval identities and operational limits.
+
+For tracker updates, map intake, active-work, test-ready, paused, resume-eligible
+and completion stages to the exact states configured by the project. Record those
+values in the workflow record; if a required transition has no trusted mapping,
+block that transition.
 
 Record each method's source, target and side effects in the
 [workflow record](references/workflow-record.md). Retrieve technical facts where
@@ -228,8 +237,8 @@ that production and unrelated routes are unchanged. Editing a route file is not
 activation: record validation, authorized reload and effective endpoint evidence
 separately, or retain a candidate/configuration-bound pending handoff.
 
-**Done when:** the exact PR/head and actual isolated dev/test deployment are linked
-and read back. Build/start success alone does not establish Test readiness.
+**Done when:** the exact change request/head and actual isolated dev/test deployment
+are linked and read back. Build/start success alone does not establish test readiness.
 
 ### 6. Verify the mandatory gates
 
@@ -292,51 +301,53 @@ user and continue other eligible work.
 failures, attempts, the next required action and the
 [notification outcome](references/workflow-record.md#notification-outcomes).
 
-### 8. Publish evidence and enter Test
+### 8. Publish evidence and enter the mapped test-ready state
 
-Attach the QA report and verification evidence to **both the exact PR and story**,
-then read both publications back. Update the story with a concise QA summary and
-evidence links. Recheck that story, PR candidate, configuration and running
-deployment still match before recording readiness. Reconcile uncertain writes;
-withhold readiness and correct an observed invalid Test state through the authorized
-tracker operation.
+Publish the concise QA report and verification evidence to the exact story and
+change request, then read both back. Recheck that the story, candidate,
+configuration and running deployment still match; reconcile uncertain writes
+before recording readiness.
+If the story has prematurely entered the mapped test-ready state, return it to the
+mapped active-work state through an authorized tracker operation and read it back.
+Only then move it to the mapped test-ready state after both evidence readbacks pass.
+Keep app ownership through the release wait; readiness is timestamped evidence, not
+perpetual runtime freshness. Follow the
+[workflow record](references/workflow-record.md) for publication and notification
+outcomes.
 
-Only after all gates and publication readbacks pass, move the exact story to
-`Test` and verify the transition. Retain app ownership through the release wait.
-Readiness is timestamped evidence, not perpetual runtime freshness.
+Request an explicit release decision from the authorized user through the
+configured destination. Do not guess a destination or treat submission as verified
+delivery.
 
-Notify the authorized user through the configured destination with the exact
-story/PR, candidate/configuration and evidence, and request an explicit release
-decision. Do not guess a destination or treat submission as verified delivery.
-Record its [notification outcome](references/workflow-record.md#notification-outcomes),
-including any unverified delivery or communication blocker.
-
-**Done when:** the verified candidate is in `Test`, evidence is available at both
-targets, the release-request notification outcome is recorded without overstating
-delivery, and no production release has been performed or implicitly authorized.
+**Done when:** the exact story is in its mapped test-ready state, evidence is
+available at both targets, notification delivery is recorded without overstating
+it, and no production release has been performed or implicitly authorized.
 
 ### 9. Wait for an explicit human release decision
 
-Accept authority only from an authorized human's explicit chat release instruction
-identifying the story/PR, or their formal approved GitHub PR review. Bind it to the
-verified candidate/configuration and revalidate before release. A lane change,
-ordinary comment, agent review or ambiguous acknowledgment is insufficient.
+Accept authority only from an authorized human's explicit release instruction
+identifying the story and change request, or a formal source-host review that the
+project's policy recognizes as release authority. Bind it to the verified
+candidate/configuration and revalidate before release. A lane change, ordinary
+comment, agent review or ambiguous acknowledgment is insufficient.
 
-An explicit user change request or authorized formal `Changes requested` review
-triggers rework: reuse story/PR/branch, invalidate verification/approval, return to
-`In Progress`, implement feedback and repeat every gate. Ordinary PR comments do
-not automatically trigger rework. Production remains unchanged.
+An explicit user change request or an authorized formal changes-requested review
+triggers rework: reuse the story/change request and branch, invalidate
+verification/approval, return to the mapped active-work state, implement feedback
+and repeat every gate. Ordinary comments do not automatically trigger rework.
+Production remains unchanged.
 
-If source or effective configuration changes after `Test` without either rework
-signal, immediately invalidate the affected verification and release approval and
-withhold release. Record the observed drift and return the exact owned story to
-`In Progress`, reading back that transition. This event grants no new product scope
-or production authority. If ownership, the intended candidate or the change's
-authority is unclear, pause and reconcile/clarify instead of adopting the change
-or overwriting anything. Otherwise reuse the story/PR/branch, resolve the scoped
-change, repeat every verification gate and both evidence publications/readbacks,
-and return to `Test` only with current proof. Obtain fresh human approval before
-release. An ordinary comment alone remains non-triggering discussion.
+If source or effective configuration changes after the test-ready transition
+without either rework signal, immediately invalidate the affected verification and
+release approval and withhold release. Record the drift and return the exact owned
+story to its mapped active-work state, reading back that transition. This grants no
+new product scope or production authority. If ownership, candidate or change
+authority is unclear, pause and reconcile/clarify instead of adopting or overwriting
+anything. Otherwise reuse the story/change request/branch, resolve the scoped
+change, repeat every verification gate and both evidence readbacks, and return to
+the mapped test-ready state only with current proof. Obtain fresh human approval
+before release.
+An ordinary comment alone remains non-triggering discussion.
 
 **Done when:** valid release authorization exists, rework is underway, or the story
 remains at the approval wait. Never manufacture approval to continue.
@@ -358,8 +369,9 @@ Delegate read-only production QA under the
 [QA handoff and report contract](references/workflow-record.md#qa-handoff-and-report).
 Production QA cannot write app data. Write-dependent checks are skipped and
 unverified; a required journey without a documented passing read-only equivalent
-keeps `Done` blocked. Engineer publishes and reads back the QA report on the exact
-story and PR.
+keeps the mapped completion transition blocked. Publish and read back the
+production QA report on the exact story and change request using the workflow-record
+contract.
 
 Use the [artifact handoffs](references/cicd-artifacts.md) to verify the exact release
 build, preserve original pre-mutation snapshots on resume, and distinguish verified
@@ -367,8 +379,8 @@ deployment from cleanup or optional catalog synchronization still pending. Retry
 housekeeping alone; do not redeploy or roll back healthy production to fix cleanup.
 
 **Done when:** the production QA report and all required production checks pass,
-evidence publication is read back, the exact story's `Done`
-transition is read back, and its app reservation is released and read back so
+evidence publication is read back, the exact story's mapped completion transition
+is read back, and its app reservation is released and read back so
 queued same-app work can become eligible. Otherwise retain the unresolved
 checkpoint and take the bounded recovery/stop path; do not claim completion.
 
@@ -390,8 +402,9 @@ blocker. Otherwise report the unresolved state and required action.
 For deployment requests, lead with the verified app URL and target environment.
 If only the direct dev endpoint works, give that link and explicitly label the
 friendly HTTPS route as pending; never withhold a working link while describing
-routing problems or present an unverified hostname as live. Follow with story/PR,
-exact candidate, completed gates, checkpoint and the specific remaining blocker.
+routing problems or present an unverified hostname as live. Follow with the story,
+change request, exact candidate, completed gates, checkpoint and the specific
+remaining blocker.
 Report the QA result and skipped checks, plus any actual release/recovery outcome.
 Report deployment, cleanup and optional integration status separately. Distinguish documentation, implementation checks,
 fixtures, live execution and deployment. Use concise, technical wording; avoid
