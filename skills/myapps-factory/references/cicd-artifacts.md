@@ -15,13 +15,13 @@ controller is required. Preserve these distinct handoffs:
    dependencies, owner, project methods and permissions. Establish and read back
    the story before source/configuration/runtime mutation. Resume the same intent,
    not a duplicate story.
-2. **Candidate / pending dev operation:** PR/branch and source, effective app
+2. **Candidate / pending dev operation:** change request/branch and source, effective app
    content and relevant shared inputs, configuration, expected deployment identity,
    environment endpoint/resource bindings, ownership and outstanding steps. A route
    activation/reload or unresolved write is pending, not a verified deployment.
 3. **Acceptance:** exact candidate/content/configuration actually observed in
    dev/test, meaningful tests and story checks, independent review, identity/public
-   observations, time and PR/story evidence readbacks. Check source cleanliness
+   observations, time and change-request/story evidence readbacks. Check source cleanliness
    and provenance; uncommitted local edits cannot masquerade as committed source.
    Invalidate acceptance when its relevant inputs change. If release tooling consumes
    a project-owned acceptance record, produce it through the approved acceptance
@@ -136,8 +136,8 @@ restoration. Flags or model declarations are not human approval; production data
 is never automatically rolled back.
 
 After verified production, clean only this story's obsolete owned dev resources
-according to retention policy. Preserve evidence, branch/PR and required recovery
-material. Do not clean an approval-wait candidate, newer run, unrelated app or
+according to retention policy. Preserve evidence, branch/change request and required
+recovery material. Do not clean an approval-wait candidate, newer run, unrelated app or
 production data. A cleanup failure leaves healthy production deployed: record
 **cleanup pending**, reconcile ownership and retry cleanup alone.
 

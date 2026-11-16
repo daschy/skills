@@ -23,7 +23,7 @@ class Eligibility(unittest.TestCase):
         self.accepted = dict(self.prod, accepted_commit='a'*40, app_tree='a'*40)
         self.pr = dict(number=82, url='https://github.com/daschy/server-myapps/pull/82',
             state='MERGED', baseRefName='main', mergeCommit={'oid': COMMIT},
-            files=[{'path':'app-portfolio/VERSION'}])
+            changedFiles=1, files=[{'path':'app-portfolio/VERSION'}])
         self.images = {p: {'config': {'Labels': {
             'org.opencontainers.image.revision': COMMIT,
             'org.opencontainers.image.version': '0.4.31',

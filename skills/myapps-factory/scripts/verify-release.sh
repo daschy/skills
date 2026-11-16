@@ -53,8 +53,8 @@ if [[ -z "$dev_port" ]]; then
   dev_port=$(myapp_json get .port --empty <<< "$acceptance")
   legacy_dev_port=1
 fi
-if [[ "$legacy_dev_port" == 0 && ! ( "$dev_port" =~ ^[0-9]+$ && "$dev_port" -ge 19001 && "$dev_port" -le 19999 ) ]]; then
-  printf 'Accepted development port is outside 19001-19999: %s\n' "$dev_port" >&2
+if [[ "$legacy_dev_port" == 0 && ! ( "$dev_port" =~ ^[0-9]+$ && "$dev_port" -ge 18000 && "$dev_port" -le 18999 ) ]]; then
+  printf 'Accepted development port is outside 18000-18999: %s\n' "$dev_port" >&2
   exit 1
 fi
 [[ "$dev_port" =~ ^[0-9]+$ && "$dev_port" -gt 0 ]] || {

@@ -45,3 +45,10 @@ bash .agents/tests/run-myapp-cicd.sh
 python3 .agents/tools/validate_myapps_factory_package.py skills/myapps-factory
 python3 .agents/tools/test_myapps_factory_package.py
 ```
+
+## Server integration reference
+
+The server-specific MyApps workflow and setup guides are maintained in
+[docs/workflows/myapp-delivery.md](docs/workflows/myapp-delivery.md) and
+[docs/workflows/myapp-cutover.md](docs/workflows/myapp-cutover.md). They describe
+the `daschy/server` infrastructure and are separate from the installable skill.

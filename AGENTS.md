@@ -4,6 +4,8 @@
 
 `skills/myapp-cicd/` and `skills/myapps-factory/` are the installable skill packages. Each contains a `SKILL.md`, workflow scripts under `scripts/`, and supporting material under `references/`. Repository maintenance checks and fixtures live in `.agents/tests/`; package validation tools live in `.agents/tools/`. The plugin manifest is `plugin.json`, and `.agents/plugins/marketplace.json` describes the marketplace listing. When changing behavior shared by both packages, check the corresponding files in each package and keep them aligned where intended.
 
+`docs/workflows/` holds project-specific integration context and is not included in either installable skill package.
+
 ## Build, Test, and Development Commands
 
 There is no separate build step. Run the checks listed in `README.md`:

@@ -16,7 +16,7 @@ START = "# BEGIN MYAPPS"
 END = "# END MYAPPS"
 ENTRY_RE = re.compile(
     r"^\s*@myapp_(?P<name>[a-z][a-z0-9-]{0,31})_(?P<env>dev|prod) host (?P<host>\S+)\n"
-    r"\s*handle @myapp_[a-z][a-z0-9-]{0,31}_(?:dev|prod) \{\n"
+    r"\s*handle @myapp_(?P=name)_(?P=env) \{\n"
     r"\s*reverse_proxy (?P<target>\S+)\n\s*\}\s*$",
     re.MULTILINE,
 )
@@ -64,6 +64,8 @@ def parse_entries(managed: str) -> dict[tuple[str, str], tuple[str, str]]:
         if managed[cursor : match.start()].strip():
             raise SystemExit("unrecognized content inside MYAPPS marker block")
         key = (match.group("name"), match.group("env"))
+        if match.group("host") != expected_hostname(*key):
+            raise SystemExit(f"managed Caddy route has an unexpected hostname: {key[0]} {key[1]}")
         if key in entries:
             raise SystemExit(f"duplicate managed Caddy route: {key[0]} {key[1]}")
         entries[key] = (match.group("host"), match.group("target"))

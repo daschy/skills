@@ -40,7 +40,7 @@ image_tree=$(myapp_ssh dev docker inspect --format '{{index .Config.Labels "io.e
 [[ "$image_commit" == "$commit" && "$image_tree" == "$tree" ]] || { printf 'Running dev image provenance does not match checkout\n' >&2; exit 1; }
 version=$(myapp_ssh dev bash -lc "tr -d '[:space:]' < /mnt/server/workspace/app-$name/VERSION")
 dev_port=$(myapp_ssh dev awk -F: '/- "[0-9]+:/ {gsub(/[^0-9]/, "", $1); print $1; exit}' "/mnt/server/compose/compose.$name.yml")
-[[ "$dev_port" =~ ^[0-9]+$ && "$dev_port" -ge 19001 && "$dev_port" -le 19999 ]] || { printf 'Could not determine valid dev port for %s\n' "$name" >&2; exit 1; }
+[[ "$dev_port" =~ ^[0-9]+$ && "$dev_port" -ge 18000 && "$dev_port" -le 18999 ]] || { printf 'Could not determine valid dev port for %s\n' "$name" >&2; exit 1; }
 config_sha=$(myapp_ssh dev bash -lc "tar -C /mnt/apps-my/$name/config -cf - . 2>/dev/null | sha256sum | awk '{print \$1}'")
 accepted_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 json=$(myapp_json make acceptance \

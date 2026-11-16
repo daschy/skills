@@ -19,12 +19,13 @@ missing=()
 for command in bash python3 rg curl ssh scp diff flock gh jq; do
   command -v "$command" >/dev/null 2>&1 || missing+=("$command")
 done
-[[ -f "$SCRIPT_DIR/json-helper.py" ]] || missing+=("myapp-cicd JSON helper")
+[[ -f "$SCRIPT_DIR/json-helper.py" ]] || missing+=("MyApps Factory JSON helper")
 if (( ${#missing[@]} > 0 )); then
   printf 'Harness prerequisites missing: %s\n' "${missing[*]}" >&2
   exit 1
 fi
-for variable in MYAPP_SKILL_DIR MYAPP_SSH_USER MYAPP_SSH_KEY MYAPP_KNOWN_HOSTS MYAPP_CADDY_IMAGE; do
+MYAPP_SKILL_DIR=${MYAPP_SKILL_DIR:-$(cd "$SCRIPT_DIR/.." && pwd -P)}
+for variable in MYAPP_SSH_USER MYAPP_SSH_KEY MYAPP_KNOWN_HOSTS MYAPP_CADDY_IMAGE; do
   [[ -n "${!variable:-}" ]] || { printf 'Harness variable missing: %s\n' "$variable" >&2; exit 1; }
 done
 case "$scope" in

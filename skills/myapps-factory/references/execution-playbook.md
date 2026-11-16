@@ -18,9 +18,10 @@ interfaces. Recheck when the candidate, target, permissions or checkpoint change
    identity before any app-source/environment mutation. Honor dependencies,
    pause/cancel and outstanding questions before proceeding.
 2. **Source boundary:** establish the approved repository, app paths, relevant shared
-   inputs, base and change branch. Work on a non-`main` branch, never a production
-   source checkout. Inspect existing changes; isolate unrelated work rather than
-   discarding it or including it in the candidate.
+   inputs, base and change branch. Work on a branch other than the configured
+   protected/release branch, never a production source checkout. Inspect existing
+   changes; isolate unrelated work rather than discarding it or including it in the
+   candidate.
 3. **Actual method:** find the project's next-stage command/interface and inputs.
    Check required tools/versions and declared test/build/CI policies against the
    actual environment. Availability is not execution, and execution is not a pass.
@@ -43,17 +44,10 @@ interfaces. Recheck when the candidate, target, permissions or checkpoint change
    contract, populate a process-only `GH_TOKEN` from `gh auth token --hostname
    github.com` when that interface explicitly supports it, and never print or persist
    the token. Verify other credential paths, such as Git helpers, independently.
-   For a Komodo-backed operation, read the configured env file into the controller
-   process and use `KOMODO_ADDRESS`, `KOMODO_API_KEY` and `KOMODO_API_SECRET` with
-   `X-Api-Key` and `X-Api-Secret` request headers. The verified discovery shape is
-   `POST <address>/read` with JSON `{"type":"ListStacks","params":{}}` (and the
-   corresponding `ListDeployments` or `ListServers` request). Search stack service
-   entries as well as top-level names: Caddy may be a service, not a stack name.
-   Print only resource IDs, names and relevant service metadata. Empty discovery
-   establishes only what this credential can see, not that the resource is absent
-   from the installation. Discover and verify the exact execution schema and
-   resource permission before any restart; this read-only recipe does not prove
-   restart capability.
+   For a Komodo-backed router operation, follow the credential and discovery
+   procedure in [dev deployment](dev-deployment.md#persistent-routing-and-control-plane-activation).
+   Confirm the exact resource and restart permission; read access alone does not
+   authorize activation.
 6. **Concurrency and bindings:** acquire the app reservation and relevant shared
    mutation coordination. Check resource/endpoint allocation against current state;
    retain production bindings unless their change is explicitly approved.
@@ -110,23 +104,23 @@ registration changes are in scope, and the next stage's prerequisites are met.
 Document missing later-stage capabilities instead of pretending a template provides
 working deployment or inventing successful checks.
 
-## C. Source-to-PR-to-dev handoff
+## C. Source-to-review-to-dev handoff
 
-Follow this development sequence using a **normal, non-draft PR**:
+Follow this development sequence using the project's normal review request:
 
-1. Read the existing branch/PR and current candidate. Plan a bounded app change and
-   necessary shared-input changes against the literal acceptance outcomes.
-2. Implement through the app's development practices. Run project-required pre-PR
+1. Read the existing branch/change request and current candidate. Plan a bounded app
+   change and necessary shared-input changes against the literal acceptance outcomes.
+2. Implement through the app's development practices. Run project-required pre-review
    validation/build/tests at their defined stage and retain actual results. Checks
    requiring a pushed candidate or CI remain pending until they actually run;
    honor the repository's ordering rather than assuming every app can test locally.
 3. Inspect the diff and candidate inputs. Commit only intended changes; keep unrelated
    staged/worktree changes isolated. Build/deploy from that committed candidate or
    an immutable snapshot demonstrably matching it, not an untracked working copy.
-4. Push through the approved source interface, then create or reuse the normal PR.
-   Read back repository, base, branch, exact head and relevant diff. A failed or
-   uncertain push/PR write blocks deployment until reconciled; do not open a second
-   PR or infer success from a locally created commit.
+4. Push through the approved source interface, then create or reuse the normal
+   review request. Read back repository, target, branch, exact revision and relevant
+   diff. A failed or uncertain push/review write blocks deployment until reconciled;
+   do not open a duplicate request or infer success from a local commit.
 5. Before dev mutation, verify stage-specific prerequisites and any required
    predeployment checks. Use project policy to determine these; never disable a
    check merely because the selected tool does not enforce it. When a frozen
@@ -149,10 +143,10 @@ Follow this development sequence using a **normal, non-draft PR**:
    review. Health/landing checks are useful observations, not substitutes
    for meaningful tests, real UI behavior or fresh-context review.
 
-**Ready for Test only when:** every mandatory core gate and project-required check
-has passed for the current candidate, both story/PR evidence publications are read
-back, and the exact Test transition is confirmed. A deployed dev instance is not
-itself Test readiness.
+**Ready for the mapped test-ready state only when:** every mandatory core gate and
+project-required check has passed for the current candidate, both story/change
+request evidence publications are read back, and the exact mapped tracker
+transition is confirmed. A deployed dev instance is not itself test readiness.
 
 ## D. Resume at the earliest unmet gate
 
@@ -163,8 +157,8 @@ conditions, not required database states or permission to replay operations:
   discovery. Reuse the existing story; resolve product questions before implementation.
 - **Source work exists:** reconcile base, branch, intended diff and committed inputs.
   Finish the candidate; do not discard unrelated changes to make the tree look clean.
-- **Candidate committed, push/PR uncertain:** read exact remote branch/PR before any
-  retry. Resolve ambiguity rather than producing duplicate branches or PRs.
+- **Candidate committed, push/review uncertain:** read the exact remote branch and
+  review request before retrying. Resolve ambiguity rather than duplicating work.
 - **Dev mutation/routing pending:** retain the original candidate, configuration and
   snapshots. Reconcile actual runtime/route; execute only the outstanding authorized
   step. Operator acknowledgment must match this pending operation and be verified.
@@ -222,8 +216,8 @@ self-contained package. Confirm:
 
 - it fits the actual project and stage, with identities/paths/platform choices
   selected by trusted configuration rather than inherited defaults;
-- its PR, Test/Done, approval, migration, ownership and data rules match the current
-  flow, not superseded legacy behavior;
+- its change request, mapped test-ready/completion states, approval, migration,
+  ownership and data rules match the current flow, not superseded legacy behavior;
 - credentials and host capabilities remain outside app/model execution;
 - pending operations preserve original snapshots and reconcile unknown outcomes;
 - failure/recovery, cleanup and external writes have truthful observed outcomes;

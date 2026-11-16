@@ -92,10 +92,7 @@ if [[ "$pending_at_start" == 1 ]]; then
   keep_dev=$pending_keep_dev
   backup_dir=$(myapp_json get .backup_dir --empty <<< "$release_json")
   MYAPP_CADDY_ORIGINAL=$(myapp_json get .caddy_original --empty <<< "$release_json")
-  [[ -n "$backup_dir" && -n "$MYAPP_CADDY_ORIGINAL" && -f "$MYAPP_CADDY_ORIGINAL" ]] || {
-    printf 'Pending deployment is missing its original rollback snapshot; do not resume it\n' >&2
-    exit 1
-  }
+  myapp_validate_pending_paths "$name" deploy "$backup_dir" "$MYAPP_CADDY_ORIGINAL" || exit 1
   export MYAPP_CADDY_ORIGINAL
   if [[ -n "$version" && "$version" != "$(myapp_json get .version <<< "$release_json")" ]]; then
     printf 'Pending deployment is for a different version\n' >&2
@@ -182,6 +179,10 @@ if [[ "$pending_state_matches" == 1 ]]; then
 fi
 previous_version=$(myapp_json get .version --empty <<< "$previous" 2>/dev/null || true)
 previous_digest=$(myapp_json get .digest --empty <<< "$previous" 2>/dev/null || true)
+if [[ -n "$previous_version" && ! "$previous_version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+  printf 'Production deployment record has an invalid previous version\n' >&2
+  exit 1
+fi
 previous_health_marker=$(myapp_json get .public_health_marker --empty <<< "$previous" 2>/dev/null || true)
 previous_root_marker=$(myapp_json get .public_root_marker --empty <<< "$previous" 2>/dev/null || true)
 previous_root_path=$(myapp_json get .public_root_path --empty <<< "$previous" 2>/dev/null || true)

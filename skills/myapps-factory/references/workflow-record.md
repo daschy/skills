@@ -14,10 +14,15 @@ deployment, and cleanup is not a reason to replay a healthy release.
 ## Identity and coordination
 
 Record the selected app, repository/project, exact story and authenticated event;
-existing PR/branch; current owner/reservation; checkpoint; dependencies; and event
-deduplication key. Link related records instead of opening a second run for the
-same intent. Record pause/cancel/rework requests and the stage at which they took
+existing change request/branch; current owner/reservation; checkpoint; dependencies;
+and event deduplication key. Link related records instead of opening a second run
+for the same intent. Record pause/cancel/rework requests and the stage at which they took
 effect. Missing identity or uncertain ownership blocks mutation.
+
+Record the selected tracker's exact state mapping for intake, active work,
+test-ready, paused, resume-eligible and complete stages. Use those project-defined
+values for transitions and record the readback; an unmapped required transition is
+a tracker blocker.
 
 ## Intent and project discovery
 
@@ -62,8 +67,9 @@ Keep these categories separate:
 - independent source/evidence review versus independently executed checks.
 
 A report must never promote one category into another. A sent request or provider
-acknowledgment is not independently verified delivery. Record exact PR/story
-publication targets and their readbacks before claiming successful publication.
+acknowledgment is not independently verified delivery. Record exact
+change-request/story publication targets and their readbacks before claiming
+successful publication.
 
 For an operational helper, record source/version/hash, included dependencies,
 authority, selected target and compatibility limits. Track inspected, copied,
@@ -77,9 +83,9 @@ Engineer selects the configured independent QA reviewer and authorized delegatio
 route from trusted operator context. Missing route or permissions block the handoff;
 these instructions do not install a plugin or grant access to another profile.
 
-Send the exact story and acceptance outcomes, repository/PR/head, artifact identity,
-effective configuration, environment URL, expected identity, project-owned checks,
-permitted data effects and limits. Dev/test uses isolated test data; production is
+Send the exact story and acceptance outcomes, repository/change request/revision,
+artifact identity, effective configuration, environment URL, expected identity,
+project-owned checks, permitted data effects and limits. Dev/test uses isolated test data; production is
 read-only. Do not pass unrelated secrets or broaden QA permissions.
 
 QA returns those identities and observation time, each check's method/result and
@@ -87,9 +93,9 @@ evidence link/hash, findings, skips and limitations. A delegation acknowledgemen
 is not a report or a passed gate. Mismatched or stale evidence leaves the affected
 gate unresolved.
 
-Engineer publishes the report and concise summary to the exact PR and story and
-reads both back, then reports to the configured user destination. Preserve failed
-and skipped reports before repair or pause. QA returns findings only; it does not
+Engineer publishes the report and concise summary to the exact change request and
+story and reads both back, then reports to the configured user destination. Preserve
+failed and skipped reports before repair or pause. QA returns findings only; it does not
 edit source, deploy, update the tracker, approve release or repair production.
 
 For transport, record non-secret configuration/trust-store references, override
@@ -131,10 +137,13 @@ execution evidence, verdict, findings and dispositions. Builder self-assessment 
 not independent review. Keep original failed reports visible.
 
 For release authority, record the authenticated authorized human, explicit release
-instruction or formal GitHub review, exact story/PR, approved candidate and
-configuration, and validity/invalidation state. Record migration approval and the
-tested recovery plan separately when applicable. A lane never substitutes for an
-approval record.
+instruction or formal source-host review that project policy recognizes, exact
+story/change request, approved candidate and configuration, and validity/invalidation
+state. Record any bounded automatic recovery authority separately: its human or
+trusted-policy basis, exact candidate/target, covered failure classes and limits.
+A general release approval does not imply recovery authority. Record migration
+approval and the tested recovery plan separately when applicable. A tracker lane
+never substitutes for an approval record.
 
 ## Failures, checkpoints and restoration
 
@@ -145,8 +154,9 @@ an unknown external mutation; do not blindly retry the latter.
 
 Before resuming an uncertain operation, reconcile the exact target and checkpoint.
 Record successful readback, unresolved state and next required action. Preserve
-story/PR/branch/evidence on pause or cancel. Restore records through their normal
-supported mechanism; never erase them to unlock an app or manufacture progress.
+story/change-request/branch/evidence on pause or cancel. Restore records through
+their normal supported mechanism; never erase them to unlock an app or manufacture
+progress.
 
 For reproducibility, preserve the relevant procedure/version and artifact/source
 identifiers or hashes, plus restoration instructions appropriate to the chosen

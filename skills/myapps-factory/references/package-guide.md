@@ -10,7 +10,7 @@ or recovering a previous conversation is not needed to understand the flow.
 - [Entry point](../SKILL.md): ordered workflow, mandatory gates, guardrails and
   completion criteria.
 - [Execution playbook](execution-playbook.md): preflight, new-app definition,
-  source/PR/dev handoff, resume decisions, diagnosis and helper inclusion rules.
+  source/review/dev handoff, resume decisions, diagnosis and helper inclusion rules.
 - [Dev deployment](dev-deployment.md): runner and port preflight, first-run
   configuration, fixture loading, route activation, repair and resume.
 - [Artifact handoffs](cicd-artifacts.md): candidate, acceptance, release, pending
@@ -24,6 +24,12 @@ or recovering a previous conversation is not needed to understand the flow.
   before invoking it, and retain every Factory release gate.
 - This guide: package boundary and runtime input requirements.
 
+The bundled GitHub adapter accepts a candidate PR only when every changed path is
+under the selected `app-<name>/` directory. Submit shared workflow or infrastructure
+changes separately; do not bundle another app's changes into that candidate. This
+adapter does not implement other source-host review systems; use a compatible
+project-owned adapter for those systems.
+
 These documents are normative instructions, not claims that an integration or
 privileged operation has been installed, executed or verified.
 
@@ -33,7 +39,7 @@ Before executing a stage, establish these through authenticated user intent,
 trusted operator configuration and the selected app's own project information:
 
 - app identity and approved source/repository boundaries;
-- tracker repository/project and exact story/PR where applicable;
+- tracker repository/project and exact story/change request where applicable;
 - authorized actors and human release/migration approvers;
 - the project's build, meaningful tests, acceptance, release and recovery methods;
 - dev/test and production targets, actual identity observations and owned resources;
@@ -43,9 +49,10 @@ trusted operator configuration and the selected app's own project information:
 
 These are task inputs, not hardcoded external project dependencies. GitHub may be
 the selected tracker and repository service; this package embeds no fixed owner,
-repository, board number, source URL or external specification to follow. Use the
-selected project's existing instructions to discover its technology and commands,
-not to obtain a missing portion of this workflow or expand the agent's authority.
+repository, board number, source URL or external specification to follow. The
+bundled adapter is GitHub-specific. Use the selected project's existing
+instructions to discover its technology and commands, not to obtain a missing
+portion of this workflow or expand the agent's authority.
 
 Missing product choices require clarification. Missing retrievable technical facts
 require investigation. Missing authority, setup or execution capability blocks the

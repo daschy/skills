@@ -112,9 +112,9 @@ fi
 
 dev_port="$pending_dev_port"
 if [[ -z "$dev_port" ]]; then
-  dev_port=$(myapp_allocate_port dev 19001 19999)
+  dev_port=$(myapp_allocate_port dev 18000 18999)
 fi
-[[ "$dev_port" =~ ^[0-9]+$ && "$dev_port" -ge 19001 && "$dev_port" -le 19999 ]] || {
+[[ "$dev_port" =~ ^[0-9]+$ && "$dev_port" -ge 18000 && "$dev_port" -le 18999 ]] || {
   printf 'Invalid dev MyApp port: %s\n' "$dev_port" >&2
   exit 1
 }

@@ -67,11 +67,13 @@ myapp_ensure_development_pr() {
   esac
 
   pr=$(gh pr view "$pr_number" --repo "$repo" \
-    --json number,state,headRefName,baseRefName,headRefOid,isDraft,files) || return $?
+    --json number,state,headRefName,baseRefName,headRefOid,isDraft,changedFiles,files) || return $?
   if ! jq -e --arg name "$name" --arg branch "$branch" --arg commit "$candidate_commit" \
       '.state == "OPEN" and .isDraft == false and .headRefName == $branch and
        .baseRefName == "main" and .headRefOid == $commit and
-       any(.files[]; .path | startswith("app-" + $name + "/"))' \
+       .changedFiles == (.files | length) and (.files | length > 0) and
+       all(.files[]; (.path | type == "string") and
+         (.path | startswith("app-" + $name + "/")))' \
       <<< "$pr" >/dev/null; then
     printf 'Development PR does not match the open, normal, exact candidate for app-%s\n' "$name" >&2
     return 1
@@ -88,6 +90,37 @@ myapp_validate_root_path() {
   case "$path" in
     *'/../'*|'/..'|*/..) printf 'Invalid public landing path: %s\n' "$path" >&2; return 2 ;;
   esac
+}
+
+myapp_validate_pending_paths() {
+  local name=${1:-} operation=${2:-} backup_dir=${3:-} caddy_original=${4:-}
+  local backup_pattern caddy_pattern caddy_suffix backup_stamp caddy_stamp
+  myapp_validate_name "$name" || return 1
+  case "$operation" in
+    deploy) caddy_suffix="myapp-caddy-original-$name-" ;;
+    rollback) caddy_suffix="myapp-caddy-original-$name-rollback-" ;;
+    *) printf 'Unknown pending operation: %s\n' "$operation" >&2; return 2 ;;
+  esac
+  backup_pattern="^/mnt/apps-my/${name}/backups/${operation}-([0-9]{8}T[0-9]{6}Z)$"
+  [[ "$backup_dir" =~ $backup_pattern ]] || {
+    printf 'Pending %s has an invalid backup path\n' "$operation" >&2
+    return 1
+  }
+  backup_stamp=${BASH_REMATCH[1]}
+  caddy_pattern="^/opt/data/${caddy_suffix}([0-9]{8}T[0-9]{6}Z)$"
+  [[ "$caddy_original" =~ $caddy_pattern ]] || {
+    printf 'Pending %s has an invalid Caddy snapshot path\n' "$operation" >&2
+    return 1
+  }
+  caddy_stamp=${BASH_REMATCH[1]}
+  [[ -f "$caddy_original" && ! -L "$caddy_original" ]] || {
+    printf 'Pending %s has an invalid Caddy snapshot\n' "$operation" >&2
+    return 1
+  }
+  [[ "$backup_stamp" == "$caddy_stamp" ]] || {
+    printf 'Pending %s snapshot identities do not match\n' "$operation" >&2
+    return 1
+  }
 }
 
 myapp_host() {

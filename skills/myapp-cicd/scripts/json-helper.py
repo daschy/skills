@@ -261,11 +261,15 @@ def merged_release(name: str, version: str) -> None:
     for key in ('MYAPP_VERSION_PLATFORMS', 'MYAPP_LATEST_PLATFORMS'):
         require(set(platforms) <= set(os.environ.get(key, '').split(',')), 'Missing required image platform')
     pr = json.loads(os.environ.get('MYAPP_RELEASE_PR_JSON', '{}'))
+    files = pr.get('files')
     require(pr.get('state') == 'MERGED' and pr.get('baseRefName') == 'main'
             and pr.get('mergeCommit', {}).get('oid') == commit
             and isinstance(pr.get('number'), int) and pr['number'] > 0
             and pr.get('url') == f"https://github.com/daschy/server-myapps/pull/{pr['number']}"
-            and any(f.get('path', '').startswith(f'app-{name}/') for f in pr.get('files', [])),
+            and isinstance(files, list) and bool(files)
+            and type(pr.get('changedFiles')) is int and pr['changedFiles'] == len(files)
+            and all(isinstance(file, dict) and isinstance(file.get('path'), str)
+                    and file['path'].startswith(f'app-{name}/') for file in files),
             'Release source must be an app-changing merged PR to main')
     images = json.loads(os.environ.get('MYAPP_IMAGE_PROVENANCE', '{}'))
     expected = {'org.opencontainers.image.revision': commit, 'org.opencontainers.image.version': version,
