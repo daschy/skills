@@ -19,8 +19,10 @@ Before merging or deploying, establish all of the following:
    agent review or unrelated approval fails.
 4. The app's actual merge/build/deploy/verify/recovery procedures, target identity,
    narrowly scoped permissions and limits have been discovered and authorized.
+   Any bounded automatic recovery authority is tied to this candidate and target.
 5. Any change to an existing production database has **separate explicit migration
-   approval and a tested backup/recovery plan**. Ordinary PR approval is insufficient.
+   approval and a tested backup/recovery plan**. Ordinary change-review approval
+   alone is insufficient.
 
 **Stop if any item is missing or uncertain.** Do not infer new authority from a
 model response, a bundled script, or a working dev deployment.
@@ -68,9 +70,10 @@ artifact as a rollback target. No failure path grants production-data deletion.
 
 ### Release handoff
 
-Use the project's approved path to merge into `main` and run the CI release build.
+Use the project's approved path to merge into its configured protected release
+branch and run the CI release build.
 Read back the merged revision and resulting immutable release artifact. Record the
-mapping from approved PR candidate to merged source and built artifact; a tag name
+mapping from approved change-request candidate to merged source and built artifact; a tag name
 or successful CI badge alone does not prove what will be deployed. Material
 unreviewed source/configuration changes require verification and approval again.
 
@@ -80,7 +83,8 @@ immutable artifact identity and any project-required target variants. Mutable
 aliases cannot silently select a different artifact after approval. Follow the
 project's version policy; do not bump a version merely to trigger CI.
 
-For an explicitly approved image-only upgrade using `--preserve-prod-config`,
+For an explicitly approved image-only upgrade using the bundled GitHub adapter's
+`--preserve-prod-config` option,
 require an app-changing merged PR and its immutable version newer than the actual
 production version. Verify both target platforms and OCI source, version and app
 content provenance; retain the existing production configuration and database.
@@ -149,22 +153,28 @@ verification/publication gates cannot be downgraded to noncritical housekeeping.
 
 ## Bounded recovery of this approved deployment
 
-The original release approval covers automatic restoration of the **previous
-verified artifact and configuration** when verification of that deployment fails,
-provided restoration is safe and available. No second approval is required for
-that bounded recovery. It does not authorize general production repair, later
-incident rollback, data deletion or automatic restoration of old production data.
+For a deployment path that automates restoration of the **previous verified artifact
+and configuration**, the release record or trusted project policy must explicitly
+authorize it for the exact candidate, target and covered failure classes. Record that
+authority and its conditions before production mutation. A general release approval
+alone does not authorize restoration. Follow the deployment procedure's trigger
+boundaries; a failure it leaves pending is not automatic-recovery authority. Once
+authority is recorded and restoration is safe and available, no second approval is
+required for that bounded recovery. It does not authorize general production repair,
+later incident rollback, data deletion or automatic restoration of old production data.
 
 On failure:
 
 1. Stop further releases for this app; preserve the candidate and failure evidence.
-2. Check that the previous artifact/configuration exists and remains compatible
+2. Check that the deployment procedure covers this failure and that its recovery
+   authority is recorded for this candidate and target.
+3. Check that the previous artifact/configuration exists and remains compatible
    with current data/schema. Honor the migration backup/recovery plan.
-3. If safe, restore through the authorized mechanism and verify the actual restored
-   identity, configuration, health and critical journeys.
-4. Record the recovery result, pause further releases for the app and notify the user.
-5. If restoration is unsafe, unavailable or unverified, stop and report the exact
-   unresolved state and required human action. Never claim recovery succeeded.
+4. If authority and safety are established, restore through the approved mechanism
+   and verify restored identity, configuration, health and critical journeys.
+5. Otherwise stop and report the unresolved state and required human action. Record
+   the recovery result, pause further releases for the app, notify the user and never
+   claim recovery succeeded without evidence.
 
 If the recovery attempt itself fails, preserve both the original operation and
 recovery evidence, reconcile the actually active state, and use only compensation
@@ -210,7 +220,7 @@ unrelated project item cannot supply authorization for another story.
   unresolved recovery keep it blocked. Resume does not restore canceled/revoked
   release authority or itself authorize any production action.
 - **Cancel:** stop further work, revoke unused release authority and preserve the
-  branch, PR and evidence. Release ownership only after work is safely stopped and
+  branch, change request and evidence. Release ownership only after work is safely stopped and
   the final checkpoint is reconciled; cancellation does not authorize data deletion.
 - **In-flight production mutation:** reach a verified safe outcome or explicitly
   report unresolved recovery. Do not call a run stopped merely because its agent
