@@ -41,8 +41,8 @@ reload_pause_line=$(rg -n 'awaiting-caddy-reload:' "$DEPLOY_SKILL/scripts/deploy
 }
 
 for needle in \
-  'description: Use for MyApp/MyApps development, testing, deployment, and troubleshooting' \
-  'Do NOT use for' \
+  'description: Deprecated and retained for compatibility. Use myapps-factory for new MyApp development, testing, deployment, or troubleshooting work.' \
+  'This package remains available for compatibility with existing users.' \
   'verify a normal, non-draft PR before deploying to dev' \
   'preflight.sh dev' \
   'merged PR' \

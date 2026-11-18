@@ -24,7 +24,11 @@ fi
 printf 'unexpected gh call: %s\n' "$*" >&2
 exit 91
 FAKE_GH
-chmod +x "$TEST_DIR/bin/ssh" "$TEST_DIR/bin/gh"
+cat > "$TEST_DIR/bin/flock" <<'FAKE_FLOCK'
+#!/usr/bin/env bash
+exit 0
+FAKE_FLOCK
+chmod +x "$TEST_DIR/bin/ssh" "$TEST_DIR/bin/gh" "$TEST_DIR/bin/flock"
 
 common_env=(
   "PATH=$TEST_DIR/bin:$PATH"

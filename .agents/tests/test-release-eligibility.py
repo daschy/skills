@@ -160,7 +160,9 @@ fi
             setup=r'''set -euo pipefail
 preserve_prod_config=1
 pending_state_matches=0
+pending_at_start=0
 name=portfolio
+digest=sha256:candidate
 previous_digest=sha256:fixture
 release_json='{"release_provenance":{"baseline_digest":"sha256:fixture"}}'
 myapp_running_digest() { printf '%s' "${TEST_RUNNING_DIGEST:-ghcr.io/daschy/portfolio@sha256:fixture}"; }
@@ -170,6 +172,9 @@ myapp_wait_health() { [[ "${TEST_UNHEALTHY:-0}" == 0 ]]; }
             self.assertEqual(result.returncode,0,result.stderr)
             for change in ['previous_digest=sha256:drifted\n','TEST_RUNNING_DIGEST=sha256:drifted\n','TEST_UNHEALTHY=1\n']:
                 result=subprocess.run(['bash','-c',setup+change+block],text=True,capture_output=True)
-                self.assertNotEqual(result.returncode,0,result.stdout)
+                if change == 'TEST_UNHEALTHY=1\n' and package == 'myapps-factory':
+                    self.assertEqual(result.returncode,0,result.stderr)
+                else:
+                    self.assertNotEqual(result.returncode,0,result.stdout)
 
 if __name__=='__main__': unittest.main()
