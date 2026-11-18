@@ -38,6 +38,8 @@ myapp_validate_name "$name"
 pending_file="/opt/data/myapp-deploy-pending-$name.json"
 pending_at_start=0
 pending_state_matches=0
+caddy_reload_pending=0
+post_deploy_verification_started=0
 [[ ! -f "$pending_file" ]] || pending_at_start=1
 if [[ "$confirm_caddy_reload" == 1 && "$pending_at_start" == 0 ]]; then
   printf 'No pending Caddy reload exists for %s; acknowledgement rejected\n' "$name" >&2
@@ -66,6 +68,10 @@ if [[ "$pending_at_start" == 1 ]]; then
       fi
     fi
   fi
+fi
+if [[ "$pending_state_matches" == 1 ]]; then
+  caddy_reload_pending=1
+  post_deploy_verification_started=1
 fi
 
 if [[ "$pending_at_start" == 1 ]]; then
@@ -213,22 +219,26 @@ fi
 if [[ "$preserve_prod_config" == 1 && "$pending_state_matches" == 0 ]]; then
   baseline_digest=$(jq -er '.release_provenance.baseline_digest // empty' <<< "$release_json")
   [[ "$previous_digest" == "$baseline_digest" ]] || { printf 'Production recovery record changed since verification\n' >&2; exit 1; }
-  baseline_running_digest=$(myapp_running_digest prod "$name")
-  [[ "$baseline_running_digest" == "$baseline_digest" || "$baseline_running_digest" == *"@$baseline_digest" ]] || {
+  # Image-only recovery uses this exact previously verified image.
+  recovery_running_digest=$(myapp_running_digest prod "$name")
+  if [[ "$recovery_running_digest" == "$baseline_digest" || "$recovery_running_digest" == *"@$baseline_digest" ]]; then
+    :
+  elif [[ "$pending_at_start" == 1 ]] && \
+      [[ "$recovery_running_digest" == "$digest" || "$recovery_running_digest" == *"@$digest" ]]; then
+    post_deploy_verification_started=1
+  else
     printf 'Production runtime differs from verified recovery baseline\n' >&2; exit 1;
-  }
-  myapp_wait_health prod "$name"
+  fi
 fi
 if [[ "$pending_at_start" != 1 ]]; then
   myapp_with_all_locks prod "$name" bash -lc "set -euo pipefail; mkdir -p $backup_dir/compose $backup_dir/config $backup_dir/state; if [[ -f /mnt/server/compose/compose.$name.yml ]]; then cp -a /mnt/server/compose/compose.$name.yml $backup_dir/compose/; fi; cp -a /mnt/server/compose/compose.yml $backup_dir/compose/; if [[ -d /mnt/apps-my/$name/config ]]; then cp -a /mnt/apps-my/$name/config/. $backup_dir/config/; fi; if [[ -f /mnt/apps-my/$name/state/deployment.json ]]; then cp -a /mnt/apps-my/$name/state/deployment.json $backup_dir/state/; fi"
 fi
 mutation_started=1
-public_verification_started=0
 rollback_on_error() {
   local status=${1:-$?}
   trap - ERR
-  if [[ "$public_verification_started" == 1 ]]; then
-    printf 'Public verification failed after Caddy reload; keep the deployment pending for troubleshooting\n' >&2
+  if [[ "$post_deploy_verification_started" == 1 ]]; then
+    printf 'Post-deployment verification failed; keep the deployment pending for human review\n' >&2
     exit "$status"
   fi
   if [[ "$mutation_started" == 1 ]]; then
@@ -252,6 +262,13 @@ write_deployment_state() {
   local state_json=$1 quoted_state
   printf -v quoted_state '%q' "$state_json"
   myapp_with_lock prod "$name" bash -lc "set -euo pipefail; mkdir -p /mnt/apps-my/$name/state; state_tmp=\$(mktemp /mnt/apps-my/$name/state/.deployment.json.XXXXXX); printf '%s' $quoted_state > \"\$state_tmp\"; mv -f \"\$state_tmp\" /mnt/apps-my/$name/state/deployment.json"
+}
+
+write_pending_release() {
+  local pending_json=$1 pending_tmp
+  pending_tmp=$(mktemp "$pending_file.tmp.XXXXXX")
+  printf '%s\n' "$pending_json" > "$pending_tmp"
+  mv -f "$pending_tmp" "$pending_file"
 }
 
 if [[ "$preserve_prod_config" == 0 ]]; then
@@ -368,9 +385,8 @@ MYAPP_CADDYFILE="$MYAPP_CADDYFILE_PATH" myapp_validate_caddy || { printf 'Caddy 
 if rg -q '"changed": true' /tmp/myapp-caddy-result /tmp/myapp-caddy-dev-result; then
   diff -u "$MYAPP_CADDY_ORIGINAL" "$MYAPP_CADDYFILE_PATH" || true
   pending_json=$(myapp_json set-caddy "$MYAPP_CADDY_ORIGINAL" "$backup_dir" <<< "$release_json")
-  pending_tmp=$(mktemp "$pending_file.tmp.XXXXXX")
-  printf '%s\n' "$pending_json" > "$pending_tmp"
-  mv -f "$pending_tmp" "$pending_file"
+  write_pending_release "$pending_json"
+  caddy_reload_pending=1
   if [[ "$pending_at_start" == 1 ]]; then
     state=$(jq '.caddy_reload_pending = true' <<< "$state")
     write_deployment_state "$state"
@@ -378,7 +394,7 @@ if rg -q '"changed": true' /tmp/myapp-caddy-result /tmp/myapp-caddy-dev-result; 
     exit 75
   fi
 fi
-if [[ -e "$pending_file" ]]; then
+if [[ "$caddy_reload_pending" == 1 ]]; then
   state=$(jq '.caddy_reload_pending = true' <<< "$state")
   write_deployment_state "$state"
   if [[ "$confirm_caddy_reload" != 1 ]]; then
@@ -386,12 +402,17 @@ if [[ -e "$pending_file" ]]; then
     exit 75
   fi
 fi
-if [[ -e "$pending_file" && "$confirm_caddy_reload" == 1 ]]; then
-  public_verification_started=1
+if [[ "$caddy_reload_pending" == 1 && "$confirm_caddy_reload" == 1 ]]; then
+  post_deploy_verification_started=1
 fi
 caddy_host=${MYAPP_CADDY_HOST:-192.168.0.10}
 dns_answer=$(getent ahostsv4 "$name.lab.ertola.com" | awk 'NR == 1 {print $1}')
 [[ "$dns_answer" == "$caddy_host" ]] || { printf 'Unexpected DNS answer: %s\n' "$dns_answer" >&2; rollback_on_error 1; }
+if [[ ! -e "$pending_file" ]]; then
+  pending_json=$(myapp_json set-caddy "$MYAPP_CADDY_ORIGINAL" "$backup_dir" <<< "$release_json")
+  write_pending_release "$pending_json"
+fi
+post_deploy_verification_started=1
 myapp_verify_public "$name" prod "$health_marker" "$root_marker" "$root_path"
 
 state=$(jq '.caddy_reload_pending = false' <<< "$state")
