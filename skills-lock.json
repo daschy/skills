@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "skillevaluator": {
+      "source": "NVIDIA/SkillEvaluator",
+      "commit": "620ac2d8a3d5d95e882bf78cf1c7a45814202a42",
+      "sourceType": "github",
+      "skillPath": "skills/skillevaluator/SKILL.md",
+      "computedHash": "a4d374663a712712c5d89f644d87568a7d9009ef15e5efee11aa52b0d54e66ce"
+    }
+  }
+}
