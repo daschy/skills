@@ -97,7 +97,8 @@ Create or document, in the project's existing formats:
 This does not mandate a particular manifest, folder name, version file, image,
 database, framework or host. Missing deployment infrastructure requires an explicit
 setup decision; app bootstrap is not a grant to administer the host or VM lifecycle.
-Do not bump a version merely to cause CI to run.
+Do not add a second version bump merely to trigger CI; the release version belongs
+in the reviewed app PR.
 
 **Ready when:** app-owned build/test/start and identity methods are defined, required
 registration changes are in scope, and the next stage's prerequisites are met.
@@ -122,8 +123,8 @@ Follow this development sequence using the project's normal review request:
    diff. A failed or uncertain push/review write blocks deployment until reconciled;
    do not open a duplicate request or infer success from a local commit.
 5. Before dev mutation, verify stage-specific prerequisites and any required
-   predeployment checks. Use project policy to determine these; never disable a
-   check merely because the selected tool does not enforce it. When a frozen
+   predeployment checks. Use project policy to determine these; a human override
+   must be explicit and recorded, never a silent check removal. When a frozen
    archive/hash check fails, preserve that artifact and compare paths, file contents
    and executable modes against the committed tree and verified source snapshot.
    Diagnose the cause before retrying. If a corrected package is needed, create a
@@ -144,9 +145,10 @@ Follow this development sequence using the project's normal review request:
    for meaningful tests, real UI behavior or fresh-context review.
 
 **Ready for the mapped test-ready state only when:** every mandatory core gate and
-project-required check has passed for the current candidate, both story/change
-request evidence publications are read back, and the exact mapped tracker
-transition is confirmed. A deployed dev instance is not itself test readiness.
+project-required check passed or has an exact authorized human override for the
+current candidate, both story/change-request evidence publications are read back,
+and the exact mapped tracker transition is confirmed. A deployed dev instance is
+not itself test readiness.
 
 ## D. Resume at the earliest unmet gate
 

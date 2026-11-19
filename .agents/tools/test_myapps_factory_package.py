@@ -33,8 +33,8 @@ class PackageRenameTests(unittest.TestCase):
         result = validator.inspect(self.package)
         self.assertEqual(result['package_files'], 26)
         self.assertEqual(result['version'], '0.6.5')
-        self.assertEqual(result['local_links'], 33)
-        self.assertEqual(result['section_links'], 11)
+        self.assertEqual(result['local_links'], 40)
+        self.assertEqual(result['section_links'], 18)
 
     def test_qa_handoff_has_scoped_authority_and_candidate_bound_report(self):
         record = ' '.join((self.package / 'references/workflow-record.md').read_text().split())
@@ -45,11 +45,50 @@ class PackageRenameTests(unittest.TestCase):
         ):
             self.assertIn(phrase, record)
 
+    def test_qa_generates_and_runs_issue_derived_suites_in_same_pr(self):
+        entry = ' '.join((self.package / 'SKILL.md').read_text().split())
+        record = ' '.join((self.package / 'references/workflow-record.md').read_text().split())
+        for phrase in (
+            'Every app issue, plan or ticket must list regression, end-to-end and smoke test scenarios as acceptance criteria',
+            'QA derives the regression, end-to-end and smoke tests from that description',
+            'same PR',
+            'QA runs the generated tests against the exact deployed dev head',
+        ):
+            self.assertIn(phrase, entry + ' ' + record)
+
+    def test_merged_pr_requires_unique_exact_semver_tag(self):
+        controls = ' '.join((self.package / 'references/release-and-controls.md').read_text().split())
+        record = ' '.join((self.package / 'references/workflow-record.md').read_text().split())
+        for phrase in (
+            'new, unique SemVer', 'tag named exactly after that version',
+            'without a prefix', 'on the merge commit', 'cannot waive the tag outcome',
+        ):
+            self.assertIn(phrase, controls)
+        self.assertIn('exact SemVer tag on the merge commit', record)
+
+    def test_human_overrides_keep_the_original_result_and_are_audited(self):
+        entry = ' '.join((self.package / 'SKILL.md').read_text().split())
+        record = ' '.join((self.package / 'references/workflow-record.md').read_text().split())
+        self.assertIn('An authorized human may override any workflow step', entry)
+        for phrase in ('actor, time, story, candidate, target, step, reason, decision',
+                       'mark the stage **overridden**, never passed',
+                       'does not grant source-host, runtime, credential',
+                       'a tested backup/recovery plan remains required'):
+            self.assertIn(phrase, record)
+
+    def test_production_uses_postdeploy_smoke_without_predeploy_health_gate(self):
+        controls = ' '.join((self.package / 'references/release-and-controls.md').read_text().split())
+        entry = ' '.join((self.package / 'SKILL.md').read_text().split())
+        self.assertIn('A live health or public-route smoke response is not a pre-deployment gate', controls)
+        self.assertIn('QA runs the issue-derived smoke tests', controls)
+        self.assertIn('do not automatically roll back', controls)
+        self.assertIn('Do not gate deployment on a pre-deployment live health or public-route smoke check', entry)
+
     def test_production_qa_cannot_pass_skipped_required_checks(self):
-        controls = (self.package / 'references/release-and-controls.md').read_text()
+        controls = ' '.join((self.package / 'references/release-and-controls.md').read_text().split())
         for phrase in (
             'read-only QA report', 'write-dependent checks',
-            'documented passing read-only equivalent', 'keeps `Done` blocked',
+            'Preserve a failed smoke report', 'recorded separately from the test result',
         ):
             self.assertIn(phrase, controls)
 
@@ -61,7 +100,7 @@ class PackageRenameTests(unittest.TestCase):
         self.assertIn('separate dev/test route', handoff)
         self.assertIn('Do not silently overwrite the existing', handoff)
         self.assertIn('snapshot and compare them', handoff)
-        self.assertIn('Editing a route file is not', entry)
+        self.assertIn('file edit alone is not activation', entry)
 
     def test_transport_configuration_discovery_and_no_new_trust(self):
         text = ' '.join((self.package / 'references/execution-playbook.md').read_text().split())

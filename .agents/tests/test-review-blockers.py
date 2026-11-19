@@ -84,9 +84,28 @@ myapp_running_digest prod portfolio
                         self.assertNotEqual(result.returncode, 0)
                         self.assertNotIn('config-id', result.stdout)
 
+    def test_factory_health_wait_is_postdeploy_and_public_smoke_failure_stays_pending(self):
+        deploy = (ROOT / 'skills/myapps-factory/scripts/deploy.sh').read_text()
+        lines = deploy.splitlines()
+        health_lines = [number for number, line in enumerate(lines, 1)
+                        if line == 'myapp_wait_health prod "$name"']
+        up_line = next(number for number, line in enumerate(lines, 1)
+                       if 'myapp_compose_locked prod "$name" up -d --no-build --pull never' in line)
+        public_line = next(number for number, line in enumerate(lines, 1)
+                           if line == 'myapp_verify_public "$name" prod "$health_marker" "$root_marker" "$root_path"')
+        self.assertEqual(len(health_lines), 1)
+        self.assertLess(up_line, health_lines[0])
+        self.assertLess(health_lines[0], public_line)
+        self.assertIn('post_deploy_verification_started=1', '\n'.join(lines[:public_line]))
+        self.assertIn('keep the deployment pending for human review', deploy)
+        self.assertIn('release_provenance.baseline_digest', deploy)
+
     def test_deploy_preserves_config_and_truthful_state_through_resume(self):
         for package in PACKAGES:
-            for failure in ('none', 'health', 'config-drift', 'public'):
+            failures = ('none', 'health', 'config-drift', 'public')
+            if package == 'myapps-factory':
+                failures += ('public-no-route-change',)
+            for failure in failures:
                 with self.subTest(package=package, failure=failure):
                     self.run_deploy(package, failure)
 
@@ -119,6 +138,14 @@ myapp_running_digest prod portfolio
 myapp_json() { python3 "$SCRIPT_DIR/json-helper.py" "$@"; }
 myapp_validate_name() { [[ "$1" == portfolio ]]; }
 myapp_validate_root_path() { [[ "$1" == / ]]; }
+myapp_validate_pending_paths() { :; }
+flock() { :; }
+# macOS Bash 3.2 lacks mapfile; this fixture only reads app_services.
+mapfile() {
+  local line
+  app_services=()
+  while IFS= read -r line; do app_services+=("$line"); done
+}
 myapp_take_local_lock() { exec 9>"$FIXTURE/app.lock"; flock -n 9; }
 myapp_take_shared_lock() { exec 8>"$FIXTURE/shared.lock"; flock -n 8; }
 myapp_host() { printf 192.0.2.1; }
@@ -156,7 +183,10 @@ myapp_services() { printf 'portfolio\n'; }
 myapp_login_registry() { :; }
 myapp_compose_locked() { touch "$FIXTURE/started"; }
 myapp_validate_caddy() { :; }
-myapp_verify_public() { [[ "$FAILURE" != public ]]; }
+myapp_verify_public() {
+  printf 'PUBLIC\n' >> "$FIXTURE/commands"
+  [[ "$FAILURE" != public && "$FAILURE" != public-no-route-change ]]
+}
 scp() { printf 'SCP\n' >> "$FIXTURE/commands"; }
 getent() { printf '192.0.2.1 STREAM\n'; }
 ''')
@@ -169,6 +199,8 @@ getent() { printf '192.0.2.1 STREAM\n'; }
                                MYAPP_DEPLOY_APPROVED='1', MYAPP_CADDYFILE=str(directory / 'Caddyfile'),
                                MYAPP_CADDY_HOST='192.0.2.1', MYAPP_SSH_KEY='unused', MYAPP_KNOWN_HOSTS='unused', MYAPP_SSH_USER='unused')
             arguments = ['bash', str(deploy), 'portfolio', '0.4.31', '--preserve-prod-config']
+            if failure == 'public-no-route-change':
+                (directory / 'resumed').touch()
             first = subprocess.run(arguments, env=environment, text=True, capture_output=True)
             commands = (directory / 'commands').read_text() if (directory / 'commands').exists() else ''
             self.assertNotIn('PROMOTED', commands)
@@ -178,6 +210,20 @@ getent() { printf '192.0.2.1 STREAM\n'; }
                 self.assertNotEqual(first.returncode, 0, first.stdout)
                 self.assertIn('restore previous production state', first.stderr)
                 self.assertIn('/state/deployment.json', commands)
+                return
+            if failure == 'public-no-route-change':
+                self.assertNotEqual(first.returncode, 0, first.stdout)
+                self.assertIn('keep the deployment pending for human review', first.stderr)
+                self.assertNotIn('restore previous production state', first.stderr)
+                self.assertIn('PUBLIC', commands)
+                pending = directory / 'myapp-deploy-pending-portfolio.json'
+                self.assertTrue(pending.exists())
+                self.assertEqual(json.loads(pending.read_text())['version'], '0.4.31')
+                environment['FAILURE'] = 'none'
+                resumed = subprocess.run(arguments, env=environment, text=True, capture_output=True)
+                self.assertEqual(resumed.returncode, 0, resumed.stdout + resumed.stderr)
+                self.assertEqual(json.loads((directory / 'state.json').read_text())['version'], '0.4.31')
+                self.assertFalse(pending.exists())
                 return
             self.assertEqual(first.returncode, 75, first.stdout + first.stderr)
             state = json.loads((directory / 'state.json').read_text())

@@ -34,7 +34,8 @@ from which each technical method was discovered.
 For each applicable method, record:
 
 - **Purpose:** build, test, behavioral acceptance, deployment identity, dev/test
-  deployment, routing, release build, production verification or safe recovery.
+  deployment, routing, release build, package version/tag, production verification
+  or safe recovery.
 - **Method and source:** the actual project-owned command/interface and where it
   is defined. Resolve technical facts rather than inventing commands.
 - **Target and side effects:** selected app/environment, data it can touch, network
@@ -52,10 +53,11 @@ resulting artifact/deployment identity. Keep actual invocation/interface, target
 observation time, outcome, meaningful result counts where available, and links or
 hashes of redacted artifacts. Counts alone do not establish assertion quality.
 
-Account for each mandatory gate: meaningful app tests; story behavior; deployed
-candidate/configuration, health and app identity; and independent review. Record
-what each check demonstrates. Explain API-only/UI applicability from the actual
-story and project; never waive a required gate because a tool is missing.
+Account for each mandatory gate: the issue-derived regression, end-to-end and
+smoke cases; story behavior; deployed candidate/configuration, health and app
+identity; and independent review. Record the QA-authored test revision, exact
+deployed head, each run and what it demonstrates. Explain API-only/UI applicability
+from the actual story and project.
 
 Keep these categories separate:
 
@@ -71,6 +73,22 @@ acknowledgment is not independently verified delivery. Record exact
 change-request/story publication targets and their readbacks before claiming
 successful publication.
 
+## Human overrides
+
+Resolve an override from an authenticated human authorized for the exact app and
+stage. Record the actor, time, story, candidate, target, step, reason, decision and
+observed outcome on the story and change request. Keep the original failed, missing
+or skipped result visible and mark the stage **overridden**, never passed. Scope an
+override to that candidate and step; a candidate change requires a new decision.
+
+An override can bypass any workflow step, but does not grant source-host, runtime,
+credential or other tool permissions. The human must use an authorized path for
+actions that require those capabilities. An override can resolve a missing or
+conflicting package version and complete tag creation, but a merged app PR must
+still end with its exact SemVer tag on the merge commit. For a production database
+migration, the override itself must provide the separate migration approval; a
+tested backup/recovery plan remains required.
+
 For an operational helper, record source/version/hash, included dependencies,
 authority, selected target and compatibility limits. Track inspected, copied,
 fixture-tested, target-executed, integration-verified and blocked states separately;
@@ -80,23 +98,32 @@ and rejected legacy assumptions, including failure masking and weak validation.
 ## QA handoff and report
 
 Engineer selects the configured independent QA reviewer and authorized delegation
-route from trusted operator context. Missing route or permissions block the handoff;
-these instructions do not install a plugin or grant access to another profile.
+route from trusted operator context. Before dev deployment, send the issue/plan,
+acceptance outcomes, repository and PR. QA derives the regression, end-to-end and
+smoke tests from that description and adds only test changes to the same PR. Read
+back the final PR head before deployment. Missing route or permissions block the
+handoff; these instructions do not install a plugin or grant access to another profile.
 
-Send the exact story and acceptance outcomes, repository/change request/revision,
+Send QA the exact story and acceptance outcomes, repository/change request/revision,
 artifact identity, effective configuration, environment URL, expected identity,
-project-owned checks, permitted data effects and limits. Dev/test uses isolated test data; production is
-read-only. Do not pass unrelated secrets or broaden QA permissions.
+project-owned checks, permitted data effects and limits. Dev/test uses isolated test
+data; production is read-only. Do not pass unrelated secrets or broaden QA permissions.
 
 QA returns those identities and observation time, each check's method/result and
 evidence link/hash, findings, skips and limitations. A delegation acknowledgement
 is not a report or a passed gate. Mismatched or stale evidence leaves the affected
 gate unresolved.
 
+QA runs the generated tests against the exact deployed dev head and returns that
+head, each method/result, evidence link or hash, findings, skips and limitations.
+An edit to the PR after deployment requires a redeploy and rerun of affected tests.
+QA may edit tests only; it does not change app behavior, deploy, publish evidence,
+update the tracker, approve release or repair production. Production QA runs
+read-only smoke and identity checks after deploy.
+
 Engineer publishes the report and concise summary to the exact change request and
 story and reads both back, then reports to the configured user destination. Preserve
-failed and skipped reports before repair or pause. QA returns findings only; it does not
-edit source, deploy, update the tracker, approve release or repair production.
+failed and skipped reports before repair, override or pause.
 
 For transport, record non-secret configuration/trust-store references, override
 provenance, a public fingerprint when appropriate, and actual strict identity-check
@@ -135,6 +162,10 @@ other supported path remains possible, subject to every candidate/authority gate
 Record the reviewer's separate context/role, supplied story/standards/source and
 execution evidence, verdict, findings and dispositions. Builder self-assessment is
 not independent review. Keep original failed reports visible.
+
+For each merged app PR, record the project package-version source and SemVer
+included in the reviewed PR, exact tag name, merge commit, source-host readback and
+any version/tag override.
 
 For release authority, record the authenticated authorized human, explicit release
 instruction or formal source-host review that project policy recognizes, exact

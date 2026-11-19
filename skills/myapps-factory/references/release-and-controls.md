@@ -7,16 +7,19 @@ trusted coordination; missing capabilities block the affected action.
 
 ## Release entry gate
 
-Before merging or deploying, establish all of the following:
+Before merging or deploying, establish all of the following or record an
+authorized human override for the exact unresolved step:
 
-1. Every mandatory verification gate passed for the current candidate/configuration;
-   evidence is published and read back on both the exact story and change request.
+1. Every mandatory verification gate passed or was explicitly overridden for the
+   current candidate/configuration; evidence is published and read back on both the
+   exact story and change request.
 2. The selected app remains reserved to this story, and no pause, cancel, rework or
    material candidate/configuration change invalidated readiness or approval.
 3. An authorized human explicitly instructed release of this story/change request
-   in the configured channel, or supplied a formal review that project policy
-   recognizes as release authorization. An ordinary comment, tracker transition,
-   agent review or unrelated approval fails.
+   in the configured channel, supplied a formal review that project policy
+   recognizes as release authorization, or recorded an override for this exact
+   release gate. An ordinary comment, tracker transition, agent review or unrelated
+   approval fails.
 4. The app's actual merge/build/deploy/verify/recovery procedures, target identity,
    narrowly scoped permissions and limits have been discovered and authorized.
    Any bounded automatic recovery authority is tied to this candidate and target.
@@ -24,34 +27,38 @@ Before merging or deploying, establish all of the following:
    approval and a tested backup/recovery plan**. Ordinary change-review approval
    alone is insufficient.
 
-**Stop if any item is missing or uncertain.** Do not infer new authority from a
-model response, a bundled script, or a working dev deployment.
+**Stop if any item is missing or uncertain unless an authorized human records an
+override for that exact item.** Do not infer authority from a model response, a
+bundled script or a working dev deployment. Preserve the original result and record
+overrides under [human overrides](workflow-record.md#human-overrides).
+For a production database migration, the override itself must provide the separate
+explicit migration approval; the tested backup/recovery plan remains required.
 
 ## Merge, build and deploy
 
-### Existing production baseline
+### Target identity and recovery
 
 Before the first production mutation for an existing app:
 
-- **Target identity:** verify the effective public route's DNS/TLS/HTTPS, health and
-  app-specific identity; inspect the direct backend separately.
-- **Recovery target:** compare the live artifact/version/commit/tree and effective
-  configuration with the deployment record. Confirm the recorded previous
-  artifact/configuration is a safe recovery target.
-- **Mismatch:** stop mutation until an approved project procedure reconciles live
-  identity/configuration with the record. Reconciliation establishes the live
-  artifact, effective configuration, public identity and safe recovery target; it
-  never rewrites the record merely to pass a gate. Inspect through read-only
-  project interfaces first.
+- **Target identity:** establish the production host, route and app from trusted
+  project configuration and authorized read-only interfaces. A live health or
+  public-route smoke response is not a pre-deployment gate.
+- **Recovery target:** capture the current resource/configuration/routing snapshot
+  and verify the project-owned recovery path can restore it. For an image-only,
+  config-preserving upgrade, verify the running image digest against the recorded
+  recovery baseline because rollback depends on that exact image. Do not use a
+  general live version or health match as a release gate.
+- **Mismatch:** reconcile only when it leaves target identity or safe recovery
+  uncertain. A health or version difference alone does not block deployment; record
+  it and verify the new release with post-deployment smoke tests.
 - **No procedure:** report the exact mismatch and ask the designated production
   owner to provide or approve a reconciliation procedure.
 - **Unknown outcome:** if the candidate is live while its record is stale, treat it
   as a partial/unknown operation. Reconcile before retrying or claiming success.
-- **Route failure:** if the public route returns 5xx while the container or direct
-  backend is healthy, diagnose the route/upstream before merge or deploy. Do not
-  deploy to repair a pre-existing public outage.
-- **Missing recovery markers:** discover them from the live route and preserve them
-  before mutation; never infer the previous release's markers from the candidate.
+- **Missing recovery markers:** use the verified previous-release record or a
+  preserved route snapshot. If neither contains them, ask the production owner to
+  establish a safe recovery target; never probe the live route or infer the previous
+  release's markers from the candidate.
 
 ### First release or missing previous-deployment evidence
 
@@ -71,17 +78,27 @@ artifact as a rollback target. No failure path grants production-data deletion.
 ### Release handoff
 
 Use the project's approved path to merge into its configured protected release
-branch and run the CI release build.
-Read back the merged revision and resulting immutable release artifact. Record the
-mapping from approved change-request candidate to merged source and built artifact; a tag name
-or successful CI badge alone does not prove what will be deployed. Material
-unreviewed source/configuration changes require verification and approval again.
+branch and run the CI release build. Before merging, confirm the reviewed PR
+includes a bump in the app's project-designated package-version source to a new,
+unique SemVer. Read back the merged revision, then create a Git tag named exactly
+after that version, without a prefix, on the merge commit and read the tag back. If
+the version is missing, ambiguous or already tagged to another commit, get an
+authorized human to resolve it; a human override may complete tagging but cannot
+waive the tag outcome.
+If the exact tag already points to the merge commit, verify and reuse it; never
+move an existing tag.
+
+Read back the resulting immutable release artifact. Record the mapping from
+approved change-request candidate to merged source, exact version tag and built
+artifact; a tag or successful CI badge alone does not prove what will be deployed.
+Material unreviewed source/configuration changes require verification and approval
+again.
 
 Apply the [CI/CD artifact handoffs](cicd-artifacts.md): verify the exact successful
 release-build run, approved-to-merged app content and relevant shared inputs,
 immutable artifact identity and any project-required target variants. Mutable
 aliases cannot silently select a different artifact after approval. Follow the
-project's version policy; do not bump a version merely to trigger CI.
+project's version policy; do not add an extra version bump merely to trigger CI.
 
 For an explicitly approved image-only upgrade using the bundled GitHub adapter's
 `--preserve-prod-config` option,
@@ -91,8 +108,9 @@ content provenance; retain the existing production configuration and database.
 A historical Dev acceptance for an older version is not a blocker or authority
 for this path: preserve it truthfully and record merged-release provenance instead.
 Ordinary configuration promotion continues to require exact candidate-bound
-acceptance. Missing production identity, live baseline drift or unsafe recovery
-blocks either path.
+acceptance. Missing target identity or unsafe recovery blocks either path unless
+an authorized human overrides that exact gate. A pre-deployment health failure
+alone does not block deployment.
 
 Capture the previous verified artifact/configuration and determine whether it can
 be safely restored without rolling production data back. If no safe recovery is
@@ -111,23 +129,25 @@ expose a general host command capability to app code or a builder agent.
 
 ## Production verification and completion
 
-Obtain a candidate-bound read-only QA report from the configured independent
-reviewer after production deployment. QA may check health, release identity,
-DNS/TLS/HTTPS and configured critical journeys without production writes. Report
-write-dependent checks as skipped and unverified. A required journey without a
-documented passing read-only equivalent keeps the mapped completion transition
-blocked. Publish and read back the QA report on the exact change request and story
-using the workflow-record contract; QA cannot alter tracker state, repair production
-or approve release.
+After production deployment, obtain a candidate-bound read-only QA report from the
+configured independent reviewer. QA runs the issue-derived smoke tests and checks
+release identity, DNS/TLS/HTTPS and configured critical journeys without production
+writes. Report write-dependent checks as skipped and unverified. Preserve a failed
+smoke report and pause completion for a human decision; do not automatically roll
+back. An authorized human may override the failure and continue, with the override
+recorded separately from the test result. Publish and read back the QA report on
+the exact change request and story using the workflow-record contract; QA cannot
+alter tracker state, deploy, repair production or approve release.
 
 Verify actual released source/artifact, configuration, target environment, health
 and app identity. Exercise the configured critical journeys using production-safe
 methods. Do not run destructive development fixtures against production.
 
 Verify the effective public route and configured DNS/TLS/HTTPS where applicable,
-plus accepted app-specific identity/behavior; internal health alone is insufficient.
-Commit the verified deployment record only after these mandatory observations pass;
-retain pending or failed operation evidence separately.
+plus accepted app-specific identity/behavior through the post-deployment smoke
+tests. Commit the verified deployment record only after these observations pass or
+an authorized human overrides the affected gate; retain pending, failed and
+overridden outcomes separately.
 
 Only after production verification succeeds:
 
@@ -135,8 +155,9 @@ Only after production verification succeeds:
 - move the exact story to its mapped completion state and verify that transition;
 - release its app reservation according to the project's coordination procedure.
 
-Unknown or failing production state is not complete. A healthy endpoint from another
-app/version, a deployment acknowledgment or a build-only result cannot substitute.
+Unknown or failing production state is not complete unless an authorized human
+overrides the affected completion gate. A healthy endpoint from another app/version,
+a deployment acknowledgment or a build-only result cannot substitute.
 
 ## Post-release housekeeping
 

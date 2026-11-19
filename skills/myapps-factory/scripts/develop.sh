@@ -11,12 +11,14 @@ name=${1:-}
 shift || true
 branch=''
 confirm_caddy_reload=0
+prepare_only=0
 health_marker_arg=''
 root_marker_arg=''
 root_path_arg=''
 while (($#)); do
   case "$1" in
     --confirm-caddy-reload) confirm_caddy_reload=1 ;;
+    --prepare-only) prepare_only=1 ;;
     --branch) branch=${2:?missing value for --branch}; shift ;;
     --health-marker) health_marker_arg=${2:?missing value for --health-marker}; shift ;;
     --root-marker) root_marker_arg=${2:?missing value for --root-marker}; shift ;;
@@ -92,6 +94,7 @@ myapp_validate_root_path "$root_path"
 }
 
 bash "$SCRIPT_DIR/dev-git.sh" --repo /mnt/server/workspace -- git fetch origin >/dev/null
+myapp_with_all_locks dev "$name" bash -lc "set -euo pipefail; cd /mnt/server/workspace; if git show-ref --verify --quiet refs/heads/$branch && git show-ref --verify --quiet refs/remotes/origin/$branch; then [[ -z \"\$(git status --porcelain)\" ]] || { printf 'Local development checkout is dirty; reconcile it before refreshing the PR branch\\n' >&2; exit 1; }; git switch $branch; git merge --ff-only origin/$branch; fi"
 remote_setup="set -euo pipefail; cd /mnt/server/workspace; branch=$branch; if git show-ref --verify --quiet refs/heads/\$branch; then git switch \"\$branch\"; elif git show-ref --verify --quiet refs/remotes/origin/\$branch; then git switch -c \"\$branch\" \"origin/\$branch\"; else git switch -c \"\$branch\" origin/main; fi; base_commit=\$(git rev-parse origin/main); if git cat-file -e \"\$base_commit:app-$name/VERSION\" 2>/dev/null; then base_version=\$(git show \"\$base_commit:app-$name/VERSION\" | tr -d '[:space:]'); current_version=\$(tr -d '[:space:]' < app-$name/VERSION); if [[ \"\$current_version\" == \"\$base_version\" ]]; then IFS=. read -r major minor patch <<< \"\$current_version\"; printf '%s.%s.%s\\n' \"\$major\" \"\$minor\" \"\$((patch + 1))\" > app-$name/VERSION; fi; fi; bash .agents/skills/myapps-factory/scripts/validate-app.sh $name \"\$base_commit\"; version=\$(tr -d '[:space:]' < app-$name/VERSION); bash app-$name/pipeline/test.sh; git add app-$name; if ! git diff --cached --quiet; then git commit -m \"feat($name): update development candidate\"; fi; [[ -z \"\$(git status --porcelain)\" ]]; commit=\$(git rev-parse HEAD); tree=\$(git rev-parse HEAD:app-$name); printf 'validated VERSION=%s commit=%s tree=%s\\n' \"\$version\" \"\$commit\" \"\$tree\"; mkdir -p /mnt/apps-my/$name/config /mnt/apps-my/$name/data /mnt/apps-my/$name/logs /mnt/apps-my/$name/backups /mnt/apps-my/$name/state"
 myapp_with_all_locks dev "$name" bash -lc "$remote_setup"
 bash "$SCRIPT_DIR/dev-git.sh" --repo /mnt/server/workspace -- git push --set-upstream origin "$branch" >/dev/null
@@ -108,6 +111,10 @@ if [[ -n "$pending_json" ]]; then
     printf 'Pending development candidate changed; re-accept is required\n' >&2
     exit 1
   }
+fi
+if [[ "$prepare_only" == 1 ]]; then
+  printf 'QA handoff pending for PR #%s at %s; dev deployment not started\n' "$pr_number" "$candidate_commit"
+  exit 0
 fi
 
 dev_port="$pending_dev_port"

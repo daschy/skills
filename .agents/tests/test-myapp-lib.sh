@@ -106,7 +106,7 @@ if [[ "${1:-}" == pr && "${2:-}" == view ]]; then
     --arg path "${MYAPP_TEST_GH_PATH:-app-portfolio/README.md}" \
     --arg state "${MYAPP_TEST_GH_STATE:-OPEN}" \
     --argjson draft "${MYAPP_TEST_GH_DRAFT:-false}" \
-    '{number:76,headRefName:$branch,baseRefName:$base,headRefOid:$sha,isDraft:$draft,state:$state,files:[{path:$path}]}'
+    '{number:76,headRefName:$branch,baseRefName:$base,headRefOid:$sha,isDraft:$draft,state:$state,changedFiles:1,files:[{path:$path}]}'
   exit 0
 fi
 printf 'unexpected gh call: %s\n' "$*" >&2

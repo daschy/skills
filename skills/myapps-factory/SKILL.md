@@ -69,13 +69,22 @@ from trusted operator context rather than hardcoded here.
   not permission to overwrite it. Do not add routing to an app that does not need it.
 - **Evidence, not declarations.** A plan, successful exit, healthy response or
   builder-authored pass cannot replace actual proof. Preserve failures and
-  uncertainty. Missing, skipped-away or fabricated checks block readiness.
+  uncertainty. Missing, skipped or fabricated checks leave their gates unresolved
+  unless an authorized human overrides them; never report an override as a pass.
 - **Candidate-bound authority.** Bind evidence and approval to exact source,
   effective configuration and resulting artifacts. Changes invalidate the affected
   evidence and approval. A project lane never grants release authority.
-- **One-way QA.** Engineer sends the exact candidate to the configured QA profile
-  and receives its report. QA tests and reports; Engineer alone changes source or
-  deployment state, publishes evidence, updates stories and requests release.
+- **Human override.** An authorized human may override any workflow step. Record
+  the exact story, candidate, target and step, the human, time, reason and outcome
+  using the [human override record](references/workflow-record.md#human-overrides).
+  Preserve failed, missing and skipped results as such. Overrides do not grant
+  tool/credential access or bypass runtime approval controls. A migration override
+  must itself be the separate migration approval and cannot waive the tested
+  backup/recovery plan. Every merged app PR still receives its required SemVer tag.
+- **Independent QA.** Engineer owns application code and deployment. The configured
+  QA reviewer derives regression, end-to-end and smoke tests from the issue/plan,
+  adds test changes to the same PR, then runs them against the exact dev candidate.
+  QA reports results and evidence; Engineer publishes them and updates the tracker.
 - **Data preservation.** Production-data deletion and app decommissioning are out
   of scope. Existing production-database migrations need explicit migration
   approval and a tested backup/recovery plan. Never automatically roll production
@@ -122,7 +131,8 @@ and authorized environment/deployment information. Establish the app boundary,
 behavior to preserve, build and meaningful test methods, acceptance capabilities,
 dev/test deployment and identity mechanism, configured QA reviewer and its
 environment-specific permissions, release artifact/production/recovery procedure,
-scoped permissions, approval identities and operational limits.
+scoped permissions, approval identities, SemVer package-version source, tag
+creation/readback method and operational limits.
 
 For tracker updates, map intake, active-work, test-ready, paused, resume-eligible
 and completion stages to the exact states configured by the project. Record those
@@ -153,6 +163,11 @@ Extract literal requested behavior, unchanged behavior to preserve and applicabl
 project standards. Define observable acceptance outcomes before selecting the
 project-specific checks that demonstrate them.
 
+Every app issue, plan or ticket must list regression, end-to-end and smoke test
+scenarios as acceptance criteria with observable expected results. QA uses those
+criteria to generate the tests; a generic “tests pass” criterion does not define a
+test.
+
 When important product decisions are missing, record questions on the exact story,
 notify the user in chat and pause it. Other eligible apps may continue. Investigate
 retrievable technical facts rather than asking the user to guess them. When the user
@@ -171,6 +186,18 @@ Make a bounded plan tied to the story and acceptance outcomes. Implement in the
 app's normal branch/workflow, preserving unrelated apps and behavior. Follow its
 development practices; add or update meaningful regression coverage when the
 change requires it, using the app's own tooling.
+
+Before dev deployment, have the configured QA reviewer derive the regression,
+end-to-end and smoke tests from the exact issue/plan and add the test changes to
+the same PR. Use only the app's project-owned test tools. Read back the updated PR
+head before deploying it.
+
+With the bundled adapter, use
+`scripts/develop.sh <name> --branch <branch> --prepare-only` to create and push
+the PR without deploying to dev. QA adds its tests to that PR. Then read back the
+updated head and run the same command without `--prepare-only`; the helper
+fast-forwards its local branch to the remote PR head when safe, validates it, and
+deploys that exact candidate.
 
 Keep app-specific specs, plans, runbooks and acceptance notes in the app's
 project-defined documentation directory; reserve repository-root `docs/` for
@@ -215,6 +242,9 @@ blocker and wait for the gate to be resolved. A fresh explicit user instruction
 to continue permits resuming the workflow after reconciling current state; it
 does not disable the runtime's approval enforcement.
 
+Deploy the exact PR head that includes QA's generated tests. If the PR changes
+after deployment, deploy the new head before QA runs the tests.
+
 Record the candidate handoff and pending steps. Promote only the approved
 non-secret configuration; environment credentials and application data remain in
 their owning environment. An incomplete route/activation step remains pending.
@@ -229,17 +259,19 @@ are linked and read back. Build/start success alone does not establish test read
 
 ### 6. Verify the mandatory gates
 
-Use app-discovered methods, not a prescribed test framework. Require all four:
+Use app-discovered methods, not a prescribed test framework. Require all five:
 
 1. **Meaningful tests pass.** Inspect actual results and regression coverage. Empty,
    placeholder, skipped-away or fabricated success is insufficient.
-2. **Story-specific automated acceptance passes.** Exercise the relevant API and/or
+2. **QA test suites pass.** QA runs the issue-derived regression, end-to-end and
+   smoke tests against the exact deployed dev candidate and records each result.
+3. **Story-specific automated acceptance passes.** Exercise the relevant API and/or
    real UI behavior and assert requested outcomes. Page retrieval or HTML parsing
    does not prove an interactive UI journey.
-3. **Deployment identity matches.** Verify source/artifact identity, effective
+4. **Deployment identity matches.** Verify source/artifact identity, effective
    configuration, target environment, health and app identity through trusted
    project/platform observations. A healthy response from the wrong app/version fails.
-4. **Independent review passes.** A fresh-context reviewer evaluates the literal
+5. **Independent review passes.** A fresh-context reviewer evaluates the literal
    story, project standards, source/change and actual execution evidence. Builder
    conversation history or self-authored approval does not establish independence.
 
@@ -248,7 +280,8 @@ story checks, identity verification and source/evidence review in a fresh contex
 Use the [QA handoff and report contract](references/workflow-record.md#qa-handoff-and-report).
 Reconcile the report against trusted state; missing, stale or mismatched evidence
 leaves the affected gate unresolved. QA findings enter the bounded repair path and
-do not replace CI checks or grant release authority.
+do not replace CI checks or grant release authority. If QA changes tests after
+deployment, redeploy the resulting exact PR head and rerun the affected suites.
 
 For a schema, data-format or migration change, explicitly exercise the candidate
 migration against prepared **isolated dev/test data**, then verify the expected
@@ -258,17 +291,21 @@ migration semantics. Missing or failed migration validation blocks readiness.
 Dev/test success never grants authority to migrate an existing production database.
 
 Unavailable tooling, unclear identity, stale evidence or any failed gate blocks
-readiness. Distinguish fixtures, actual integrations and unresolved prerequisites.
-A reviewer cannot waive missing execution evidence.
+readiness unless an authorized human explicitly overrides that gate. Distinguish
+fixtures, actual integrations and unresolved prerequisites. A reviewer cannot
+waive missing execution evidence; an override is recorded separately and is not a pass.
 
 Honor all project-required checks at their defined stage, including exact-head
-CI checks; required checks cannot be bypassed to obtain readiness.
+CI checks. A human override may authorize continuing past a failed or missing
+workflow check, but preserves its actual result and does not bypass tool/runtime
+approval enforcement.
 
-On failure, take step 7. When all gates pass, continue to step 8 without inventing
-a repair cycle.
+On failure, take step 7. When all gates pass or an authorized human overrides the
+unresolved gate, continue to step 8 without inventing a repair cycle.
 
-**Done when:** every mandatory gate has current, candidate-bound evidence and the
-independent review has no unresolved blocking findings.
+**Done when:** every mandatory gate has current, candidate-bound evidence, or each
+unresolved gate has an exact authorized human override recorded; report overrides
+as overrides, not passes.
 
 ### 7. Handle failure with bounded repair
 
@@ -285,8 +322,9 @@ before repair or pause; send a concise result to the configured user destination
 If the repair bound is exhausted, record evidence on the story, pause, notify the
 user and continue other eligible work.
 
-**Done when:** all gates pass again, or a bounded blocked/paused state records
-failures, attempts, the next required action and the
+**Done when:** all gates pass again, an authorized human overrides the unresolved
+gate, or a bounded blocked/paused state records failures, attempts, the next
+required action and the
 [notification outcome](references/workflow-record.md#notification-outcomes).
 
 ### 8. Publish evidence and enter the mapped test-ready state
@@ -297,7 +335,9 @@ configuration and running deployment still match; reconcile uncertain writes
 before recording readiness.
 If the story has prematurely entered the mapped test-ready state, return it to the
 mapped active-work state through an authorized tracker operation and read it back.
-Only then move it to the mapped test-ready state after both evidence readbacks pass.
+Only then move it to the mapped test-ready state after both evidence readbacks pass
+or an authorized human overrides the unresolved evidence gate. Publish any override
+record with the QA report.
 Keep app ownership through the release wait; readiness is timestamped evidence, not
 perpetual runtime freshness. Follow the
 [workflow record](references/workflow-record.md) for publication and notification
@@ -350,32 +390,38 @@ remains at the approval wait. Never manufacture approval to continue.
 **Before any production action**, read
 [release, recovery and operator controls](references/release-and-controls.md).
 Use the project's approved merge, CI release-build and production deployment
-mechanisms. Before mutation, compare the live runtime and effective configuration
-with the recorded deployment identity and verified recovery target; reconcile any
-mismatch through a project-owned procedure, because recovery based on a stale
-record can restore the wrong release. Verify exact released source, immutable
-artifact and configuration; exercise production health, app identity and configured
-critical journeys. Apply the separate migration gate for changes to an existing
-production database.
+mechanisms. Before merge, the reviewed app PR must include a bump in the app's
+project-designated package-version source to a new, unique SemVer. After every
+factory-managed app PR is merged, create a Git tag whose exact name is that version
+and whose target is the merge commit; read it back. A tag collision or uncertain
+tag write requires human resolution, and an override cannot waive the tag outcome.
+
+Before production mutation, identify the exact target and verify that the previous
+artifact/configuration is a safe recovery target. Do not gate deployment on a
+pre-deployment live health or public-route smoke check. Preserve release
+authorization, target identity and recovery checks. Verify the deployed artifact
+and configuration after mutation. Apply the separate migration gate for changes to
+an existing production database.
 
 Delegate read-only production QA under the
 [QA handoff and report contract](references/workflow-record.md#qa-handoff-and-report).
-Production QA cannot write app data. Write-dependent checks are skipped and
-unverified; a required journey without a documented passing read-only equivalent
-keeps the mapped completion transition blocked. Publish and read back the
-production QA report on the exact story and change request using the workflow-record
-contract.
+QA runs the issue-derived smoke tests after deployment, along with production
+identity and configured critical-journey checks. Production QA cannot write app
+data. Write-dependent checks are skipped and unverified. A failed smoke test
+preserves its report and pauses completion for a human decision; do not
+automatically roll back. Publish and read back the production QA report on the exact
+story and change request using the workflow-record contract.
 
 Use the [artifact handoffs](references/cicd-artifacts.md) to verify the exact release
 build, preserve original pre-mutation snapshots on resume, and distinguish verified
 deployment from cleanup or optional catalog synchronization still pending. Retry
 housekeeping alone; do not redeploy or roll back healthy production to fix cleanup.
 
-**Done when:** the production QA report and all required production checks pass,
-evidence publication is read back, the exact story's mapped completion transition
-is read back, and its app reservation is released and read back so
-queued same-app work can become eligible. Otherwise retain the unresolved
-checkpoint and take the bounded recovery/stop path; do not claim completion.
+**Done when:** the production QA report and all required production checks pass or
+each unresolved gate has an authorized human override, the exact version tag points
+to the merged commit, evidence publication and the mapped completion transition are
+read back, and the app reservation is released and read back. Keep failures and
+overrides distinct; otherwise retain the checkpoint and take the recovery/stop path.
 
 ### 11. Respect controls and monitoring boundaries
 

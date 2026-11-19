@@ -6,7 +6,7 @@ REPO_ROOT=$(cd "$SCRIPT_DIR/../.." && pwd -P)
 CICD_SKILL="$REPO_ROOT/skills/myapp-cicd"
 
 [[ -f "$CICD_SKILL/SKILL.md" ]] || {
-  printf 'FAIL: unified MyApp CI/CD skill missing\n' >&2
+  printf 'FAIL: legacy MyApp CI/CD skill missing\n' >&2
   exit 1
 }
 
@@ -23,8 +23,8 @@ done
 
 for needle in \
   'name: myapp-cicd' \
-  'Use for MyApp/MyApps development, testing, deployment, and troubleshooting' \
-  'Do NOT use for' \
+  'Deprecated and retained for compatibility. Use myapps-factory for new MyApp development, testing, deployment, or troubleshooting work.' \
+  'This package remains available for compatibility with existing users.' \
   'GH_TOKEN' \
   'MYAPP_SKILL_DIR' \
   'Only Zosia writes Project 7 items' \
@@ -53,7 +53,7 @@ for needle in \
   '--root-path' \
   'GHCR image with'; do
   rg -Fq -- "$needle" "$CICD_SKILL/SKILL.md" || {
-    printf 'FAIL: unified CI/CD skill missing %s\n' "$needle" >&2
+    printf 'FAIL: legacy CI/CD skill missing %s\n' "$needle" >&2
     exit 1
   }
 done
@@ -73,7 +73,7 @@ for path in \
   "$CICD_SKILL/scripts/dev-git.sh" \
   "$CICD_SKILL/scripts/homarr-sync.sh" \
   "$CICD_SKILL/scripts/restart.sh"; do
-  [[ -f "$path" ]] || { printf 'FAIL: unified skill missing %s\n' "$path" >&2; exit 1; }
+  [[ -f "$path" ]] || { printf 'FAIL: legacy skill missing %s\n' "$path" >&2; exit 1; }
 done
 if rg -n -- '/opt/data/skills/|HERMES_HOME|GH_AUTH_METHOD' "$CICD_SKILL/scripts" "$CICD_SKILL/references"; then
   printf 'FAIL: core MyApp workflow depends on a harness-specific external skill\n' >&2

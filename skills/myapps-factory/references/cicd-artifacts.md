@@ -12,17 +12,19 @@ release manifest or supported state store; no particular JSON file, database or
 controller is required. Preserve these distinct handoffs:
 
 1. **Intent and plan:** authenticated request, exact story/app, scope, acceptance,
-   dependencies, owner, project methods and permissions. Establish and read back
-   the story before source/configuration/runtime mutation. Resume the same intent,
-   not a duplicate story.
+   regression, end-to-end and smoke scenarios with expected results, dependencies,
+   owner, project methods and permissions. Establish and read back the story before
+   source/configuration/runtime mutation. Resume the same intent, not a duplicate
+   story.
 2. **Candidate / pending dev operation:** change request/branch and source, effective app
    content and relevant shared inputs, configuration, expected deployment identity,
    environment endpoint/resource bindings, ownership and outstanding steps. A route
    activation/reload or unresolved write is pending, not a verified deployment.
 3. **Acceptance:** exact candidate/content/configuration actually observed in
-   dev/test, meaningful tests and story checks, independent review, identity/public
-   observations, time and change-request/story evidence readbacks. Check source cleanliness
-   and provenance; uncommitted local edits cannot masquerade as committed source.
+   dev/test, QA-generated regression/end-to-end/smoke tests in the same PR, each
+   test result and evidence, independent review, identity/public observations, time
+   and change-request/story evidence readbacks. Check source cleanliness and
+   provenance; uncommitted local edits cannot masquerade as committed source.
    Invalidate acceptance when its relevant inputs change. If release tooling consumes
    a project-owned acceptance record, produce it through the approved acceptance
    operation and verify it matches the same running candidate/configuration. Never
@@ -30,10 +32,11 @@ controller is required. Preserve these distinct handoffs:
    invisible to the standard acceptance adapter, reconcile that handoff through an
    approved project method or stop before merge/deploy.
 4. **Release inspection:** approved candidate and configuration mapped to merged
-   source, exact successful release-build run, immutable artifact/version and
-   digest or equivalent content identity, plus required target support. Compare
-   effective app content **and relevant shared build/runtime inputs**, not only
-   commit labels or one app subtree.
+   source, unique package SemVer and exact-name Git tag on the merge commit, exact
+   successful release-build run, immutable artifact/version and digest or equivalent
+   content identity, plus required target support. Compare effective app content
+   **and relevant shared build/runtime inputs**, not only commit labels or one app
+   subtree.
 5. **Pending production operation and recovery:** frozen operation identity,
    release/configuration, original pre-mutation resource/routing snapshots, previous
    verified artifact/configuration and identity expectations, recovery compatibility,
@@ -42,8 +45,9 @@ controller is required. Preserve these distinct handoffs:
 6. **Verified deployment:** observed released identity/configuration, target,
    effective endpoint/route, required health/behavior evidence, previous verified
    release, verification time and record/publication readback. Commit this record
-   reliably only after mandatory production checks pass. Pending, failed and
-   recovered attempts remain distinct and honestly recorded.
+   only after mandatory production checks pass or an authorized human overrides
+   the exact failed gate. Keep pending, failed, overridden and recovered outcomes
+   distinct and honestly recorded.
 7. **Post-release housekeeping:** selected dev-resource cleanup and any configured
    catalog/dashboard synchronization, their own pending/completed outcomes and
    next action. These are separate from production verification, not a reason to
@@ -58,8 +62,12 @@ controller is required. Preserve these distinct handoffs:
 - **Exact build evidence.** Require the successful build/run for the actual release
   source and artifact, not a stale rerun, another commit or a generic green badge.
   Verify platform variants only when required by the selected project/target.
-- **Project versioning.** Follow the app's release/version policy. Never change a
-  version merely to trigger CI. No version file, registry or scheme is prescribed.
+- **Project versioning.** Before merge, each factory-managed app PR includes a bump
+  in the project's designated package-version source to a new, unique SemVer. After
+  merge, create the Git tag with that exact string, without a prefix, on the merged
+  commit and read it back. Follow the app's bump policy; do not invent a version
+  source or reuse/move an existing tag. Resolve missing or conflicting versions
+  with an authorized human, while keeping the tag outcome required.
 - **Approved configuration only.** Identify allowed non-secret inputs and their
   fingerprint. Resolve production credentials in their owning environment through
   secret references. Do not promote development secrets, application data, logs,
