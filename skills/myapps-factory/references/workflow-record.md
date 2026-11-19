@@ -163,8 +163,9 @@ Record the reviewer's separate context/role, supplied story/standards/source and
 execution evidence, verdict, findings and dispositions. Builder self-assessment is
 not independent review. Keep original failed reports visible.
 
-For each merged app PR, record the project package-version source and SemVer,
-exact tag name, merge commit, source-host readback and any version/tag override.
+For each merged app PR, record the project package-version source and SemVer
+included in the reviewed PR, exact tag name, merge commit, source-host readback and
+any version/tag override.
 
 For release authority, record the authenticated authorized human, explicit release
 instruction or formal source-host review that project policy recognizes, exact

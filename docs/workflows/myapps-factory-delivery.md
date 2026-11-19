@@ -26,7 +26,6 @@ the existing execution contracts.
   smoke tests from the story/plan and adds test-only changes to the same pull
   request. QA runs those tests against the exact deployed dev candidate and
   performs read-only production smoke checks.
-
 - **Authorized human:** resolves product or capability blockers, gives explicit
   release authorization for the exact candidate and target, and may override
   workflow gates.
@@ -59,7 +58,7 @@ QA derives project-native regression, end-to-end, and smoke tests from the issue
 plan, or ticket description and adds only test changes to this same pull request.
 Read back the final pull-request head before deploying it.
 
-With the bundled adapter, run develop.sh with --prepare-only to publish the PR
+With the bundled adapter, run [develop.sh](../../skills/myapps-factory/scripts/develop.sh) with --prepare-only to publish the PR
 without deploying to dev. After QA pushes its tests to that PR, read back the new
 head and rerun develop.sh without the flag. The helper fast-forwards its local
 branch only when clean and when the remote branch is a descendant; divergence

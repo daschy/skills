@@ -192,6 +192,13 @@ end-to-end and smoke tests from the exact issue/plan and add the test changes to
 the same PR. Use only the app's project-owned test tools. Read back the updated PR
 head before deploying it.
 
+With the bundled adapter, use
+`scripts/develop.sh <name> --branch <branch> --prepare-only` to create and push
+the PR without deploying to dev. QA adds its tests to that PR. Then read back the
+updated head and run the same command without `--prepare-only`; the helper
+fast-forwards its local branch to the remote PR head when safe, validates it, and
+deploys that exact candidate.
+
 Keep app-specific specs, plans, runbooks and acceptance notes in the app's
 project-defined documentation directory; reserve repository-root `docs/` for
 cross-app or repository-wide material. Read the repository's `AGENTS.md` before
@@ -383,11 +390,11 @@ remains at the approval wait. Never manufacture approval to continue.
 **Before any production action**, read
 [release, recovery and operator controls](references/release-and-controls.md).
 Use the project's approved merge, CI release-build and production deployment
-mechanisms. Before merge, verify that the app's project-designated package version
-is a new, unique SemVer. After every factory-managed app PR is merged, create a Git
-tag whose exact name is that version and whose target is the merge commit; read it
-back. A tag collision or uncertain tag write requires human resolution, and an
-override cannot waive the tag outcome.
+mechanisms. Before merge, the reviewed app PR must include a bump in the app's
+project-designated package-version source to a new, unique SemVer. After every
+factory-managed app PR is merged, create a Git tag whose exact name is that version
+and whose target is the merge commit; read it back. A tag collision or uncertain
+tag write requires human resolution, and an override cannot waive the tag outcome.
 
 Before production mutation, identify the exact target and verify that the previous
 artifact/configuration is a safe recovery target. Do not gate deployment on a

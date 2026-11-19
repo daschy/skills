@@ -78,12 +78,13 @@ artifact as a rollback target. No failure path grants production-data deletion.
 ### Release handoff
 
 Use the project's approved path to merge into its configured protected release
-branch and run the CI release build. Before merging, confirm the app's
-project-designated package version is a new, unique SemVer. Read back the merged
-revision, then create a Git tag named exactly after that version, without a prefix,
-on the merge commit and read the tag back. If the version is missing, ambiguous or
-already tagged to another commit, get an authorized human to resolve it; a human
-override may complete tagging but cannot waive the tag outcome.
+branch and run the CI release build. Before merging, confirm the reviewed PR
+includes a bump in the app's project-designated package-version source to a new,
+unique SemVer. Read back the merged revision, then create a Git tag named exactly
+after that version, without a prefix, on the merge commit and read the tag back. If
+the version is missing, ambiguous or already tagged to another commit, get an
+authorized human to resolve it; a human override may complete tagging but cannot
+waive the tag outcome.
 If the exact tag already points to the merge commit, verify and reuse it; never
 move an existing tag.
 
@@ -97,7 +98,7 @@ Apply the [CI/CD artifact handoffs](cicd-artifacts.md): verify the exact success
 release-build run, approved-to-merged app content and relevant shared inputs,
 immutable artifact identity and any project-required target variants. Mutable
 aliases cannot silently select a different artifact after approval. Follow the
-project's version policy; do not bump a version merely to trigger CI.
+project's version policy; do not add an extra version bump merely to trigger CI.
 
 For an explicitly approved image-only upgrade using the bundled GitHub adapter's
 `--preserve-prod-config` option,

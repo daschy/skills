@@ -97,7 +97,8 @@ Create or document, in the project's existing formats:
 This does not mandate a particular manifest, folder name, version file, image,
 database, framework or host. Missing deployment infrastructure requires an explicit
 setup decision; app bootstrap is not a grant to administer the host or VM lifecycle.
-Do not bump a version merely to cause CI to run.
+Do not add a second version bump merely to trigger CI; the release version belongs
+in the reviewed app PR.
 
 **Ready when:** app-owned build/test/start and identity methods are defined, required
 registration changes are in scope, and the next stage's prerequisites are met.

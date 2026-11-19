@@ -62,12 +62,12 @@ controller is required. Preserve these distinct handoffs:
 - **Exact build evidence.** Require the successful build/run for the actual release
   source and artifact, not a stale rerun, another commit or a generic green badge.
   Verify platform variants only when required by the selected project/target.
-- **Project versioning.** Every factory-managed app PR merge uses a unique SemVer
-  from the project's designated package-version source. Create the Git tag with
-  that exact string, without a prefix, on the merged commit and read it back. Follow
-  the app's bump policy; do not invent a version source or reuse/move an existing
-  tag. Resolve missing or conflicting versions with an authorized human, while
-  keeping the tag outcome required.
+- **Project versioning.** Before merge, each factory-managed app PR includes a bump
+  in the project's designated package-version source to a new, unique SemVer. After
+  merge, create the Git tag with that exact string, without a prefix, on the merged
+  commit and read it back. Follow the app's bump policy; do not invent a version
+  source or reuse/move an existing tag. Resolve missing or conflicting versions
+  with an authorized human, while keeping the tag outcome required.
 - **Approved configuration only.** Identify allowed non-secret inputs and their
   fingerprint. Resolve production credentials in their owning environment through
   secret references. Do not promote development secrets, application data, logs,
