@@ -46,6 +46,40 @@ python3 .agents/tools/validate_myapps_factory_package.py skills/myapps-factory
 python3 .agents/tools/test_myapps_factory_package.py
 ```
 
+## Local SkillEvaluator Tier 2
+
+The local Ollama service supports Tier 2 chat and embedding checks without an
+external model API. Its port is bound to localhost and its named volume keeps
+pulled models between runs. The first start and model pulls require Internet;
+inference stays local. This Compose file is CPU-only. Start it and pull the small
+chat and embedding models:
+
+```sh
+docker compose -f compose.skill-eval.yml up -d
+docker compose -f compose.skill-eval.yml exec ollama ollama pull qwen2.5:0.5b
+docker compose -f compose.skill-eval.yml exec ollama ollama pull nomic-embed-text
+```
+
+Configure SkillEvaluator in the shell where you run it, then evaluate the factory
+skill:
+
+```sh
+export SKILL_EVAL_LLM_PROVIDER=openai-compatible
+export SKILL_EVAL_LLM_BASE_URL=http://localhost:11434/v1
+export SKILL_EVAL_LLM_API_KEY=local-no-key
+export SKILL_EVAL_LLM_MODEL=qwen2.5:0.5b
+export SKILL_EVAL_EMBEDDING_PROVIDER=openai-compatible
+export SKILL_EVAL_EMBEDDING_MODEL=nomic-embed-text
+skillevaluator tier2 skills/myapps-factory
+```
+
+The `0.5b` chat model is a low-resource setup model; use a stronger local chat
+model for conclusions you intend to act on. This setup is for Tier 2 only, not
+Tier 3 live-agent evaluation. Stop Ollama with
+`docker compose -f compose.skill-eval.yml down`; the model volume is retained.
+See the [Ollama Docker guide](https://github.com/ollama/ollama/blob/main/docs/docker.mdx)
+and [SkillEvaluator local-provider guide](https://github.com/NVIDIA/SkillEvaluator/blob/main/docs/configuration.mdx).
+
 ## Server integration reference
 
 The server-specific MyApps workflow and setup guides are maintained in
