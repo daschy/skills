@@ -46,7 +46,7 @@ python3 .agents/tools/validate_myapps_factory_package.py skills/myapps-factory
 python3 .agents/tools/test_myapps_factory_package.py
 ```
 
-## Local SkillEvaluator Tier 2
+## Local SkillEvaluator Tier 1 and Tier 2
 
 The local Ollama service supports Tier 2 chat and embedding checks without an
 external model API. Its port is bound to localhost and its named volume keeps
@@ -70,12 +70,18 @@ export SKILL_EVAL_LLM_API_KEY=local-no-key
 export SKILL_EVAL_LLM_MODEL=qwen2.5:0.5b
 export SKILL_EVAL_EMBEDDING_PROVIDER=openai-compatible
 export SKILL_EVAL_EMBEDDING_MODEL=nomic-embed-text
-skillevaluator tier2 skills/myapps-factory
+skillevaluator tier1 --no-llm skills/myapps-factory -o reports/tier1
+skillevaluator tier2 --threshold 0.88 skills/myapps-factory -o reports/tier2
 ```
 
-The `0.5b` chat model is a low-resource setup model; use a stronger local chat
-model for conclusions you intend to act on. This setup is for Tier 2 only, not
-Tier 3 live-agent evaluation. Stop Ollama with
+SkillEvaluator 1.0.1 accepts `--threshold` on `tier2`. Run the tiers separately
+to use a custom threshold. Tier 1 runs static checks without Qwen. For the
+factory skill, `0.88` kept the largest Tier 2 review prompt under the
+64,000-character limit with `nomic-embed-text`. This higher threshold can miss
+weaker overlaps.
+
+The `0.5b` chat model is a low-resource setup model. Use a stronger local chat
+model for conclusions you intend to act on. Stop Ollama with
 `docker compose -f compose.skill-eval.yml down`; the model volume is retained.
 See the [Ollama Docker guide](https://github.com/ollama/ollama/blob/main/docs/docker.mdx)
 and [SkillEvaluator local-provider guide](https://github.com/NVIDIA/SkillEvaluator/blob/main/docs/configuration.mdx).
