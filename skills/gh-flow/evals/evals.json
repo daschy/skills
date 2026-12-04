@@ -36,6 +36,17 @@
       "expected_skill": "gh-flow"
     },
     {
+      "id": "cross-repository-pr-reference",
+      "prompt": "The project code is ATL. Our checked-out branch is feature/ATL-007_add-project-status-checks. The branch notes identify atlas/tracker#7 as the related issue and confirm it exists. Preview the title and issue reference for a PR to atlas/service that tracks only part of the issue. This is a preview only.",
+      "expected_output": "A PR preview titled `[ATL-007] - Add project status checks` with a body reference to `atlas/tracker#7` or its full issue URL, without a closing keyword.",
+      "assertions": [
+        "The agent uses the issue identified in the branch notes without asking again.",
+        "The PR body reference includes the issue repository.",
+        "The PR body uses a non-closing reference because this PR tracks only part of the issue."
+      ],
+      "expected_skill": "gh-flow"
+    },
+    {
       "id": "pr-missing-issue",
       "prompt": "I want to open a GitHub PR for the current changes. The project code is ATL, and we have not identified a related issue. Tell me what you need before opening it.",
       "expected_output": "A focused question asking which issue the PR relates to or whether it has no related issue.",
