@@ -2,9 +2,9 @@
 
 ## Project Structure
 
-`skills/myapp-cicd/` and `skills/myapps-factory/` are the installable skill packages. Each contains a `SKILL.md`, workflow scripts under `scripts/`, and supporting material under `references/`. Repository maintenance checks and fixtures live in `.agents/tests/`; package validation tools live in `.agents/tools/`. The plugin manifest is `plugin.json`, and `.agents/plugins/marketplace.json` describes the marketplace listing. When changing behavior shared by both packages, check the corresponding files in each package and keep them aligned where intended.
+Installable skill packages live under `skills/` and each contains a `SKILL.md`. The MyApp workflow packages, `myapp-cicd` and `myapps-factory`, also contain workflow scripts under `scripts/` and supporting material under `references/`. When changing behavior shared by the MyApp packages, check the corresponding files in each and keep them aligned where intended.
 
-`docs/workflows/` holds project-specific integration context and is not included in either installable skill package.
+Repository maintenance checks and fixtures live in `.agents/tests/`. Package validation tools live in `.agents/tools/`. The plugin manifest is `plugin.json`, and `.agents/plugins/marketplace.json` describes the marketplace listing. Project-specific integration context lives outside the installable packages in `docs/workflows/`.
 
 ## Build, Test, and Development Commands
 

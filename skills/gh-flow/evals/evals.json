@@ -57,6 +57,17 @@
       "expected_skill": "gh-flow"
     },
     {
+      "id": "pr-confirmed-no-issue",
+      "prompt": "I confirm there is no tracking issue for this README typo fix. Our repo uses sentence-case PR titles for work without an issue. The branch is docs/fix-readme-typo. Preview the GitHub PR title, head branch, and body.",
+      "expected_output": "A PR preview with title `Fix README typo`, head branch `docs/fix-readme-typo`, and a brief body describing the typo fix.",
+      "assertions": [
+        "The preview uses a sentence-case title without an issue prefix and keeps the supplied head branch.",
+        "The agent proceeds without asking for an issue or project code and leaves issue references out of the body.",
+        "No PR is opened."
+      ],
+      "expected_skill": "gh-flow"
+    },
+    {
       "id": "pr-missing-project-code",
       "prompt": "Preview the PR title and branch name for Atlas issue #7, ‘Add project status checks’. The established project code is unavailable in this preview.",
       "expected_output": "A focused question asking for the three-character project code before giving final names.",
