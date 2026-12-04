@@ -1,6 +1,6 @@
 ---
 name: gh-flow
-description: Use when opening a GitHub pull request, naming an issue-linked branch, or updating an issue and its GitHub Project fields.
+description: Use when opening a GitHub pull request, naming an issue-linked branch, or creating or updating a GitHub issue.
 ---
 
 # GitHub workflow
@@ -12,12 +12,13 @@ description: Use when opening a GitHub pull request, naming an issue-linked bran
 3. Use `[<PROJECT>-<ISSUE>] - <brief description>` for the PR title and `feature/<PROJECT>-<ISSUE>_<brief-description>` for the issue-linked branch. Write the branch description in lowercase kebab case. For project `ABC` and issue #7, use `[ABC-007] - Add project status checks` and `feature/ABC-007_add-project-status-checks`. If an existing published branch needs a new name, ask before replacing or deleting it.
 4. Reference the issue in the PR body using its URL or GitHub issue reference. Use a closing keyword only if merging should close the issue and the PR targets the default branch. Verify the opened PR has the expected title, head branch, and issue reference.
 
-## Update an issue
+## Create or update an issue
 
-1. Read the issue and its current Project membership, available Status options, labels, issue types, and links. Resolve the target Project and intended changes from the user's request and GitHub context. Ask focused questions when required details remain ambiguous. Apply the parts that are clear when they can be updated independently.
+1. Resolve the target Project and intended changes from the user's request and GitHub context. For an existing issue, read its current Project membership, status, labels, type, and links. Check the available Project Status options, repository labels, and issue types. Ask focused questions when required details remain ambiguous. Apply the parts that are clear when they can be updated independently.
 2. Check each item and apply the relevant changes:
    - Add the issue to the correct Project if needed and set the Project's Status to the option that reflects the work, such as Todo or In Progress.
+   - In a multi-app project, resolve the app's established name and code from the project or repository. Ask for either if it is missing or ambiguous. Start the issue title with `[<app name>] ` and apply the app code as a GitHub label. For example, use `[Weather] Fix forecast refresh` and the label `WTH`. Keep a matching prefix only once. Reuse the app code label if it exists. If it is missing, create it when authorized to manage repository labels.
    - Update applicable labels while retaining existing labels that still apply. Set the appropriate issue type from the available types.
    - Link the implementing PRs or branches in Development when supported and consistent with the intended closure behavior. Otherwise, record their URLs on the issue.
    - Record applicable parent/sub-issue and blocking relationships using GitHub's native links when available. Use a plain issue reference for related work that has no hierarchy or dependency.
-3. Re-read the issue and its Project item after updating. Report verified changes and any fields that could not be updated or verified.
+3. Re-read the issue and its Project item after saving. Report verified changes and any fields that could not be saved or verified.
