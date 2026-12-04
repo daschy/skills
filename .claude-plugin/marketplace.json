@@ -1,0 +1,13 @@
+{
+  "name": "daschy-skills",
+  "description": "Skills for GitHub project management and MyApps workflows.",
+  "owner": {
+    "name": "Daschy"
+  },
+  "plugins": [
+    {
+      "name": "daschy-skills",
+      "source": "./"
+    }
+  ]
+}
