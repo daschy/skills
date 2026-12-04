@@ -1,13 +1,14 @@
 # Daschy Skills
 
-Installable skills for Codex and Hermes, copied from the former `.agents/skills` packages in `daschy/server-myapps`.
+Installable skills for Codex and Hermes.
 
+- **gh-flow** — issue-linked branch and PR naming, plus GitHub issue and Project updates across repositories.
 - **myapps-factory** — a tech-agnostic MyApp workflow from story through verified release.
 - **myapp-cicd (deprecated)** — the legacy project-specific workflow package, retained for compatibility.
 
-Use **myapps-factory** for new work. The deprecated package remains available to existing users.
+Use **myapps-factory** for new MyApp work. The deprecated package remains available to existing users.
 
-Each skill keeps its supporting references and scripts in its directory. The maintenance checks are outside the installable skills.
+Supporting references and scripts live alongside the skills that use them. The maintenance checks are outside the installable skills.
 
 ## Codex
 
@@ -17,7 +18,7 @@ Add the repository as a plugin marketplace:
 codex plugin marketplace add daschy/skills
 ```
 
-Then refresh the Plugins Directory and install **Daschy Skills**. The plugin bundles both skills. This repository is private, so the Codex client needs GitHub access.
+Then refresh the Plugins Directory and install **Daschy Skills**. This repository is private, so the Codex client needs GitHub access.
 
 ## Hermes
 
@@ -28,9 +29,10 @@ hermes -p engineer skills tap add daschy/skills
 hermes -p engineer skills tap list
 ```
 
-Private taps require a `GITHUB_TOKEN` available to the Hermes process. Adding the tap registers the source; install the active workflow package when needed:
+Private taps require a `GITHUB_TOKEN` available to the Hermes process. Adding the tap registers the source. Install the skills you need:
 
 ```sh
+hermes -p engineer skills install daschy/skills/gh-flow
 hermes -p engineer skills install daschy/skills/myapps-factory
 ```
 

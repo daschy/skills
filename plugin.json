@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "daschy-skills",
   "version": "1.0.0",
-  "description": "MyApps workflow skills for development, testing, and release.",
+  "description": "Skills for GitHub project management and MyApps development, testing, and release.",
   "author": {
     "name": "Daschy"
   },
