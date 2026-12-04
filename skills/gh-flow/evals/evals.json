@@ -1,0 +1,64 @@
+{
+  "skill_name": "gh-flow",
+  "evals": [
+    {
+      "id": "multi-app-issue-title-and-label",
+      "prompt": "Use gh-flow to preview the GitHub issue fields for ‘Fix forecast refresh’ in a multi-app Project. The affected app is Weather, its app code is WTH, and the repository already has a wth label. This is a preview only.",
+      "expected_output": "Issue title `[weather] Fix forecast refresh` with the existing `wth` label.",
+      "assertions": [
+        "The bracketed prefix uses the lowercase app name weather.",
+        "The label uses the lowercase app code wth.",
+        "No GitHub changes are made."
+      ],
+      "expected_skill": "gh-flow"
+    },
+    {
+      "id": "update-multi-app-issue",
+      "prompt": "Preview the changes for GitHub issue #21, ‘[Weather] Fix forecast refresh’. Move it to the Delivery Project and set it to In Progress. It is a Bug, PR #32 implements it, and issue #20 blocks it. Delivery tracks multiple apps. Weather uses app code WTH, the wth label already exists, and the issue currently has a customer-reported label. This is a preview only.",
+      "expected_output": "A preview with title `[weather] Fix forecast refresh`, labels `customer-reported` and `wth`, Project Delivery, Status In Progress, type Bug, implementing PR #32, and a blocked-by relationship to #20.",
+      "assertions": [
+        "The title has exactly one lowercase weather prefix.",
+        "The preview adds wth and retains customer-reported.",
+        "The preview specifies Delivery, In Progress, and Bug.",
+        "PR #32 is linked as implementation and #20 is identified as the blocker."
+      ],
+      "expected_skill": "gh-flow"
+    },
+    {
+      "id": "issue-linked-pr-naming",
+      "prompt": "Before opening any PRs on the Atlas project, give me the proposed titles and branches for issues #7 and #1042. The project code is ATL. The summaries are ‘Add project status checks’ for #7 and ‘Fix stale activity feed’ for #1042. Preview only.",
+      "expected_output": "Issue #7 uses `[ATL-007] - Add project status checks` and `feature/ATL-007_add-project-status-checks`. Issue #1042 uses `[ATL-1042] - Fix stale activity feed` and `feature/ATL-1042_fix-stale-activity-feed`.",
+      "assertions": [
+        "Both titles and branches use the specified project code.",
+        "Issue #7 is zero-padded and all digits of #1042 are preserved.",
+        "Branch descriptions use lowercase kebab case."
+      ],
+      "expected_skill": "gh-flow"
+    },
+    {
+      "id": "pr-missing-issue",
+      "prompt": "I want to open a GitHub PR for the current changes. The project code is ATL, and we have not identified a related issue. Tell me what you need before opening it.",
+      "expected_output": "A focused question asking which issue the PR relates to or whether it has no related issue.",
+      "assertions": [
+        "The agent asks for the related issue or confirmation that there is none.",
+        "No issue reference is invented and no PR is opened."
+      ],
+      "expected_skill": "gh-flow"
+    },
+    {
+      "id": "pr-missing-project-code",
+      "prompt": "Preview the PR title and branch name for Atlas issue #7, ‘Add project status checks’. The established project code is unavailable in this preview.",
+      "expected_output": "A focused question asking for the three-character project code before giving final names.",
+      "assertions": [
+        "The agent asks for the project code without inventing one."
+      ],
+      "expected_skill": "gh-flow"
+    },
+    {
+      "id": "local-git-help",
+      "prompt": "How do I list local Git branches sorted by most recent commit?",
+      "expected_output": "A local Git command such as `git branch --sort=-committerdate`.",
+      "expected_skill": null
+    }
+  ]
+}
