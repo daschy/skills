@@ -1,6 +1,6 @@
 # Daschy Skills
 
-Installable skills for Codex and Hermes.
+Installable skills for Codex, Claude Code, and Hermes.
 
 - **gh-flow** — issue-linked branch and PR naming, plus GitHub issue and Project updates across repositories.
 - **myapps-factory** — a tech-agnostic MyApp workflow from story through verified release.
@@ -12,13 +12,25 @@ Supporting references and scripts live alongside the skills that use them. The m
 
 ## Codex
 
-Add the repository as a plugin marketplace:
+Use an SSH key with access to the private repository. Add the marketplace and install the plugin:
 
 ```sh
-codex plugin marketplace add daschy/skills
+codex plugin marketplace add git@github.com:daschy/skills.git
+codex plugin add daschy-skills@daschy-skills
 ```
 
-Then refresh the Plugins Directory and install **Daschy Skills**. This repository is private, so the Codex client needs GitHub access.
+In the desktop app, refresh the Plugins Directory and install **Daschy Skills** from the **Daschy Skills** marketplace. If you already added the marketplace, run `codex plugin marketplace upgrade daschy-skills` before installing. In a new Codex session, type `$` to find `gh-flow`, `myapps-factory`, and `myapp-cicd` in the skill picker.
+
+## Claude Code
+
+Use the same SSH access to add the marketplace and install the plugin:
+
+```sh
+claude plugin marketplace add git@github.com:daschy/skills.git
+claude plugin install daschy-skills@daschy-skills
+```
+
+In an existing session, run `/reload-plugins`. Type `/daschy-skills:` and look for `gh-flow`, `myapps-factory`, and `myapp-cicd` in the command picker.
 
 ## Hermes
 
@@ -43,6 +55,7 @@ Adding the repository to Codex or Hermes does not run its scripts or authorize d
 ## Repository checks
 
 ```sh
+python3 .agents/tests/test-plugin-packaging.py
 bash .agents/tests/run-myapp-cicd.sh
 python3 .agents/tools/validate_myapps_factory_package.py skills/myapps-factory
 python3 .agents/tools/test_myapps_factory_package.py
