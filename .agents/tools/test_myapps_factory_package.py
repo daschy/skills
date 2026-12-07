@@ -31,7 +31,7 @@ class PackageRenameTests(unittest.TestCase):
 
     def test_valid_complete_package(self):
         result = validator.inspect(self.package)
-        self.assertEqual(result['package_files'], 26)
+        self.assertEqual(result['package_files'], 28)
         self.assertEqual(result['version'], '0.6.5')
         self.assertEqual(result['local_links'], 40)
         self.assertEqual(result['section_links'], 18)
