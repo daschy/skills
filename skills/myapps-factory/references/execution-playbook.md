@@ -9,8 +9,11 @@ must preserve. These are procedural gap closures, not newly implemented automati
 
 ## A. Stage-scoped preflight
 
-Check these before the next mutation, using safe inspection through project-owned
-interfaces. Recheck when the candidate, target, permissions or checkpoint changes.
+Read the workflow record first. Reuse recorded repository, project, app, and
+method facts while their inputs still match. If the candidate, configuration,
+target, permission, or checkpoint changes, repeat the checks affected by that
+change. Before mutation, verify the current candidate, target, ownership, and
+each required capability through its approved interface.
 
 1. **Request and checkpoint:** identify the exact story, app, authenticated actor,
    current owner and next unmet gate. For initial story creation, establish trusted

@@ -242,8 +242,13 @@ blocker and wait for the gate to be resolved. A fresh explicit user instruction
 to continue permits resuming the workflow after reconciling current state; it
 does not disable the runtime's approval enforcement.
 
-Deploy the exact PR head that includes QA's generated tests. If the PR changes
-after deployment, deploy the new head before QA runs the tests.
+While QA or exact-head CI is pending, run read-only Dev preflight in parallel.
+Record the observed target identity, current binding, recoverable image, and
+inputs for the isolated build in the workflow record. Use inspection commands
+for this step: the bundled `develop.sh --prepare-only` can commit, push, and open
+a PR. Read back the candidate, binding, and recovery image before the swap. Deploy the exact PR head that includes
+QA's generated tests, not an earlier green revision. If the PR changes after
+deployment, deploy the new head before QA runs the tests.
 
 Record the candidate handoff and pending steps. Promote only the approved
 non-secret configuration; environment credentials and application data remain in
