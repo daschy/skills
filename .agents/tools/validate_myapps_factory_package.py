@@ -24,7 +24,8 @@ SCRIPT_FILES={
  'scripts/rollback.sh','scripts/status.sh','scripts/validate-app.sh',
  'scripts/verify-release.sh',
 }
-FILES=DOC_FILES|SCRIPT_FILES
+EVAL_FILES={'evals/evals.json','evals/files/.gitkeep'}
+FILES=DOC_FILES|SCRIPT_FILES|EVAL_FILES
 FORBIDDEN=re.compile(r'https?://|git@|api\.github\.com|\bmyapps?-cicd\b|daschy/|/opt/data|/mnt/|\bProject\s+\d+\b|\bmyapps-dark\b|\bMyApps\s+Dark\b',re.I)
 LINK=re.compile(r'\[[^\]]+\]\(([^)]+)\)')
 def slug(text):return re.sub(r'[^\w\s-]','',text.lower()).replace(' ','-')
