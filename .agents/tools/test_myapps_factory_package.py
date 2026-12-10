@@ -32,9 +32,9 @@ class PackageRenameTests(unittest.TestCase):
     def test_valid_complete_package(self):
         result = validator.inspect(self.package)
         self.assertEqual(result['package_files'], 28)
-        self.assertEqual(result['version'], '0.6.5')
-        self.assertEqual(result['local_links'], 40)
-        self.assertEqual(result['section_links'], 18)
+        self.assertEqual(result['version'], '0.6.6')
+        self.assertEqual(result['local_links'], 41)
+        self.assertEqual(result['section_links'], 19)
 
     def test_qa_handoff_has_scoped_authority_and_candidate_bound_report(self):
         record = ' '.join((self.package / 'references/workflow-record.md').read_text().split())
@@ -221,7 +221,7 @@ class PackageRenameTests(unittest.TestCase):
             validator.inspect(self.package)
 
     def test_rejects_missing_explicit_version(self):
-        self.change_entry(lambda text: text.replace('  version: "0.6.5"\n', '', 1))
+        self.change_entry(lambda text: text.replace('  version: "0.6.6"\n', '', 1))
         with self.assertRaises(ValueError):
             validator.inspect(self.package)
 

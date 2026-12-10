@@ -5,7 +5,7 @@ license: UNLICENSED
 compatibility: Requires trusted app and tracker context, project-owned instructions, and explicitly authorized capabilities for each executed stage. Missing capabilities block that stage.
 metadata:
   author: "daschy, Hermes Agent"
-  version: "0.6.5"
+  version: "0.6.6"
   hermes-tags: "MyApps, Workflow, GitHub, Verification, Human-Approval"
 ---
 
@@ -192,7 +192,7 @@ end-to-end and smoke tests from the exact issue/plan and add the test changes to
 the same PR. Use only the app's project-owned test tools. Read back the updated PR
 head before deploying it.
 
-With the bundled adapter, use
+When the project explicitly selects the bundled adapter for Dev, use
 `scripts/develop.sh <name> --branch <branch> --prepare-only` to create and push
 the PR without deploying to dev. QA adds its tests to that PR. Then read back the
 updated head and run the same command without `--prepare-only`; the helper
@@ -218,6 +218,11 @@ neither substitutes for the other.
 candidate revision, with actual work and outstanding issues recorded.
 
 ### 5. Publish a reviewed change and deploy that candidate to dev/test
+
+For projects using GitHub Actions for deployment, follow the
+[Actions-managed Dev handoff](references/dev-deployment.md#actions-managed-dev-handoff).
+For this path, use the workflow for deployment and resume, including when a
+merged PR starts a Dev run automatically.
 
 **Before startup**, read the
 [dev deployment preflight](references/dev-deployment.md#before-startup). After a
@@ -400,6 +405,12 @@ project-designated package-version source to a new, unique SemVer. After every
 factory-managed app PR is merged, create a Git tag whose exact name is that version
 and whose target is the merge commit; read it back. A tag collision or uncertain
 tag write requires human resolution, and an override cannot waive the tag outcome.
+
+A merge may also trigger a Dev deployment for the changed apps. Follow that
+run as Dev evidence and resume it by run ID. For Actions-managed Production,
+request the approved Production workflow separately for the exact release and
+wait for its human approval gate. Use the workflow runner for deployment and
+authorized recovery.
 
 Before production mutation, identify the exact target and verify that the previous
 artifact/configuration is a safe recovery target. Do not gate deployment on a

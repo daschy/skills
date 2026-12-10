@@ -9,6 +9,37 @@ Use Compose, host-port and mount checks only when the selected runtime uses thos
 features. For other runtimes, apply the project's approved method to the same
 identity, ownership, isolation and readback gates.
 
+## Actions-managed Dev handoff
+
+Use this path when the project selects GitHub Actions to deploy to Dev. Read the
+project's deployment runbook for the workflow name, inputs, and target.
+If the workflow, executor, or approval gate is unavailable, record that blocker
+before deployment. In an Actions-managed project, Engineer dispatches and
+monitors the workflow. The workflow runner performs the update through the
+configured executor, such as a scoped Komodo Action. Engineer never runs shell
+deployment or rollback commands for this path.
+
+1. **Check the selected app.** Use the actual changed file list. Any file under
+   the app's project directory counts, including docs and tests. If the selected
+   app has no changed files, stop its app workflow. Changes outside MyApp
+   directories do not trigger app CI or automatic deployments.
+2. **Choose the trigger.** For an open PR, manually dispatch the reviewed Dev
+   workflow with the app, PR, exact head, successful CI run, and request ID.
+   Include the verified immutable image digest for deployment. A request
+   without it is preflight only. After an eligible PR merges, monitor the
+   automatic Dev workflow instead of dispatching a second update. It checks
+   and builds the changed apps and updates only those apps after publication.
+   The executor replaces the currently serving Dev image, preserves its
+   configuration and data, and retains the prior image for recovery.
+3. **Read back the run.** Record the run URL, request ID, app, target, commit,
+   and digest. On resume, look up the existing run before any retry. Report a
+   pending run, failed update, and verified deployment as separate outcomes.
+   Independently verify the running candidate and obtain the required QA
+   evidence. An automatic Dev update does not trigger Production.
+
+**Done when:** verified deployment and QA evidence are recorded for the exact
+app and candidate, or the earliest unmet gate and run state are recorded.
+
 ## Before startup
 
 1. **Runner compatibility:** inspect the selected adapter, not only its prose.

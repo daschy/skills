@@ -12,6 +12,17 @@
       ],
       "expected_skill": "myapps-factory",
       "expected_script": "redact-logs.py"
+    },
+    {
+      "id": "myapps-factory-002",
+      "prompt": "The project's Actions-managed Dev workflow is enabled. A merged PR changes two files in app alpha and one file outside the app directories. Alpha is already deployed to shared Dev. What does Engineer do next?",
+      "expected_output": "Engineer finds and monitors the automatic Dev run for alpha. It does not dispatch a second deployment or trigger Production.",
+      "assertions": [
+        "Only the changed MyApp is eligible for the automatic update.",
+        "Engineer looks up the existing run and lets the workflow executor replace the current Dev image.",
+        "Engineer verifies candidate-bound evidence and does not infer Production approval."
+      ],
+      "expected_skill": "myapps-factory"
     }
   ],
   "generation": {
