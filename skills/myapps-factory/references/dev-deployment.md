@@ -11,13 +11,11 @@ identity, ownership, isolation and readback gates.
 
 ## Actions-managed Dev handoff
 
-Use this path when the project selects GitHub Actions to deploy to Dev. Read the
-project's deployment runbook for the workflow name, inputs, and target.
+Read the project's deployment runbook for the Actions workflow, inputs, and target.
 If the workflow, executor, or approval gate is unavailable, record that blocker
-before deployment. In an Actions-managed project, Engineer dispatches and
-monitors the workflow. The workflow runner performs the update through the
-configured executor, such as a scoped Komodo Action. Engineer never runs shell
-deployment or rollback commands for this path.
+before deployment. Engineer dispatches and monitors the workflow. The runner
+performs the update through the configured executor, such as a scoped Komodo
+Action.
 
 1. **Check the selected app.** Use the actual changed file list. Any file under
    the app's project directory counts, including docs and tests. If the selected
@@ -42,11 +40,10 @@ app and candidate, or the earliest unmet gate and run state are recorded.
 
 ## Before startup
 
-1. **Runner compatibility:** inspect the selected adapter, not only its prose.
-   It must accept the project's normal review request, enforce exact source/target/
-   revision/app identity, apply dev-only overrides and support stage-scoped preflight. If the installed
-   copy is stale, use a validated compatible package or perform the explicitly
-   authorized package update; record which implementation actually ran.
+1. **Runner compatibility:** verify the configured workflow accepts the project's
+   normal review request, enforces exact source/target/revision/app identity,
+   applies any Dev-only overrides, and supports stage preflight. Record its
+   version and run ID.
 2. **Change-request reuse:** find the existing review request for the exact source
    revision. Validate its repository, source/target, revision, reviewable state and
    app paths. If creation reports an existing request, read it back and fix lookup
@@ -69,8 +66,8 @@ app and candidate, or the earliest unmet gate and run state are recorded.
 
 ## Startup and verification
 
-Start only app-owned services through the selected project's interface using the
-exact validated candidate and effective configuration. Verify actual source/artifact
+The workflow starts only app-owned services using the exact validated candidate
+and effective configuration. Engineer reads the run result and checks the endpoint. Verify actual source/artifact
 identity, endpoint/resource binding, health, readiness and app identity. For Compose
 targets, also verify image labels, port bindings and fixture mount access. Source
 selection is a separate app configuration operation; fixture availability alone
@@ -108,35 +105,13 @@ runtime/config/route state before deciding what remains.
 
 ## Persistent routing and control-plane activation
 
-Snapshot existing routes, persist only the owned dev route, validate the file,
-and preserve production/unrelated routes. Write the exact pending candidate,
-port and activation checkpoint before handing off. File persistence and router
-activation are different checks.
-
-When Komodo or another selected control plane is configured, follow the project's
-credential and API contract from trusted configuration. For Komodo, read
-`KOMODO_ADDRESS`, `KOMODO_API_KEY` and `KOMODO_API_SECRET` from the configured
-env/secret reference into the request process. Send `X-Api-Key` and `X-Api-Secret`
-headers; read-only discovery uses `POST <address>/read` with JSON
-`{"type":"ListStacks","params":{}}` (or `ListDeployments` / `ListServers` as needed).
-Search stack service entries as well as top-level names, and print only resource
-IDs, names and relevant metadata. Do not expose credentials in the skill, app,
-arguments or logs. Use the API before requesting a browser login. Read-only
-discovery must establish access to the exact router resource and permitted
-restart/reload action. Authentication alone is insufficient; empty resource lists
-do not authorize alternate host access, permission changes or a broad stack
-restart. Describe empty discovery as no accessible matching target observed, not
-proven permission denial or proof that the target does not exist. Establish a
-permission diagnosis from an explicit access error or resource/role inspection;
-keep observation separate from inference. Recheck discovery on a fresh restart
-request rather than treating temporary credential visibility as permanent.
-
-If narrowly scoped activation is available and authorized, restart/reload only
-the router, read back the operation's result and verify the effective HTTPS app
-identity. Clear pending activation only after those observations pass. If resource
-permissions are missing, retain the healthy app and pending route, give the user
-the verified direct dev URL and identify the exact missing capability. Do not
-redeploy or rebuild the app to fix a control-plane authorization problem.
+The deployment workflow snapshots existing routes, validates the owned Dev route,
+and activates it through the scoped control-plane executor. It preserves
+production and unrelated routes. Keep route persistence and activation as
+separate checkpoints. The runner resolves credentials from its approved secret
+references. Engineer reads redacted run evidence and verifies the effective HTTPS
+app identity. Missing executor or activation access leaves the run pending.
+Resume that run or use the reviewed activation workflow for the same candidate.
 
 ## Resume and report
 

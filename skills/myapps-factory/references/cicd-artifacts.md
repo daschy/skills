@@ -115,8 +115,8 @@ or obtain an authorized fresh endpoint. Do not silently overwrite the existing
 route. Production promotion and any later owned-dev-route change are separate
 authorized operations, not consequences of creating a dev route.
 
-Use the prepared narrow capability to validate, activate/reload and observe routine
-routing changes automatically. Use safe validation inputs where possible; syntax
+The workflow uses its scoped execution capability to validate and activate routine
+routing changes. Engineer observes the run and verifies the public route. Use safe validation inputs where possible; syntax
 checking does not need unrelated production secrets. Missing capability is a setup
 blocker, not permission for general host access. For public web apps, verify the
 configured DNS, TLS/HTTPS and public app identity; local process health or a generic
@@ -137,14 +137,14 @@ pending operation deployed. Unknown outcomes block progress.
 
 ## Recovery, cleanup and reporting
 
-Apply [release and recovery authority](release-and-controls.md). Restore only the
+Apply [release and recovery authority](release-and-controls.md). The recovery workflow restores only the
 recorded previous verified artifact/configuration when safe, with matching identity
 expectations. Missing previous identity or incompatible data/schema blocks automatic
 restoration. Flags or model declarations are not human approval; production data
 is never automatically rolled back.
 
-After verified production, clean only this story's obsolete owned dev resources
-according to retention policy. Preserve evidence, branch/change request and required
+After verified production, the cleanup workflow removes only this story's obsolete
+owned dev resources according to retention policy. Preserve evidence, branch/change request and required
 recovery material. Do not clean an approval-wait candidate, newer run, unrelated app or
 production data. A cleanup failure leaves healthy production deployed: record
 **cleanup pending**, reconcile ownership and retry cleanup alone.
@@ -158,8 +158,8 @@ Catalog changes do not authorize app decommissioning or production-data deletion
 Report deployment, recovery, cleanup and optional integration status separately.
 Collect only scoped read-only status and bounded, redacted logs for diagnosis.
 Secret values belong in neither source, credential-bearing URLs, output nor evidence.
-Restarting is a mutation requiring applicable authority. When SSH is selected, preserve host-key verification and use the project's
-approved helper for read-only connectivity checks; a client-key path does not
+Use the authorized workflow for restarts. When its runner uses SSH, the runner
+keeps host-key verification for its connectivity checks; a client-key path does not
 establish server identity. On a host-key mismatch, inspect the configured
 known-hosts entry and any already trusted snapshots for that exact host, comparing
 fingerprints without altering trust. Never use `ssh-keyscan`, cycle client keys,

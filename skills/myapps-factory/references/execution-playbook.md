@@ -47,10 +47,9 @@ each required capability through its approved interface.
    contract, populate a process-only `GH_TOKEN` from `gh auth token --hostname
    github.com` when that interface explicitly supports it, and never print or persist
    the token. Verify other credential paths, such as Git helpers, independently.
-   For a Komodo-backed router operation, follow the credential and discovery
-   procedure in [dev deployment](dev-deployment.md#persistent-routing-and-control-plane-activation).
-   Confirm the exact resource and restart permission; read access alone does not
-   authorize activation.
+   For deployment or routing, verify dispatch and readback access to the project’s
+   GitHub workflow. Verify the run has the target-scoped executor capability it
+   needs without retrieving its credentials into Engineer's context.
 6. **Concurrency and bindings:** acquire the app reservation and relevant shared
    mutation coordination. Check resource/endpoint allocation against current state;
    retain production bindings unless their change is explicitly approved.
@@ -133,8 +132,8 @@ Follow this development sequence using the project's normal review request:
    Diagnose the cause before retrying. If a corrected package is needed, create a
    new candidate-bound input and record its own hash; do not edit the old receipt,
    relax the check, or treat equal contents as proof when modes/paths differ.
-6. Deploy only selected owned dev resources and approved configuration. Preserve
-   existing production and unrelated apps. Persist the candidate and unfinished
+6. Dispatch or observe the Dev workflow for the selected owned resources and
+   approved configuration. Preserve existing production and unrelated apps. Persist the candidate and unfinished
    activation/routing steps before a required operator handoff.
    Do not switch or overwrite a shared checkout belonging to another app/story.
    Use an authorized isolated worktree, immutable app-only snapshot or equivalent
@@ -238,10 +237,10 @@ activate anything, change infrastructure or create demonstration apps.
 
 ## G. Operational reuse checks
 
-These checks apply to an explicitly selected project adapter, not a mandatory
-language, transport, container engine or router for all apps.
+These checks apply to the workflow runner and its scoped execution helpers.
+Engineer uses their results as evidence and leaves execution to the workflow.
 
-- **Transport and keys:** when SSH is selected, distinguish the client identity
+- **Transport and keys:** when the workflow runner uses SSH, distinguish the client identity
   key from the server host pin. Verify key presence/readability without revealing
   private material. Inspect the selected helper's effective settings and prior
   successful invocation/configuration, including explicit per-run overrides, before
@@ -292,4 +291,4 @@ language, transport, container engine or router for all apps.
 Record helper source/version/hash and required dependencies, selected scope and
 negative-test results. Distinguish **inspected**, **copied**, **fixture-tested**,
 **executed on the target**, **integration-verified** and **blocked**. None implies
-the next. These instructions do not bundle executable adapters or activate them.
+the next. These instructions do not install or activate a deployment workflow.
