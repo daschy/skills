@@ -20,15 +20,13 @@ or recovering a previous conversation is not needed to understand the flow.
 - [Release and controls](release-and-controls.md): human release authority,
   migration gate, production verification, safe recovery, rework, operator controls
   and observational monitoring.
-- `scripts/`: local MyApp CI/CD adapter; verify its provenance and compatibility
-  before invoking it, and retain every Factory release gate.
+- `scripts/`: legacy runner helpers retained for compatibility. They are outside
+  the Engineer deployment interface.
 - This guide: package boundary and runtime input requirements.
 
-The bundled GitHub adapter accepts a candidate PR only when every changed path is
-under the selected `app-<name>/` directory. Submit shared workflow or infrastructure
-changes separately; do not bundle another app's changes into that candidate. This
-adapter does not implement other source-host review systems; use a compatible
-project-owned adapter for those systems.
+GitHub Actions is the deployment interface. The workflow runner owns the
+executor and its credentials. The selected project's runbook supplies the
+workflow and target identities.
 
 These documents are normative instructions, not claims that an integration or
 privileged operation has been installed, executed or verified.
@@ -50,8 +48,8 @@ trusted operator configuration and the selected app's own project information:
 These are task inputs, not hardcoded external project dependencies. GitHub may be
 the selected tracker and repository service; this package embeds no fixed owner,
 repository, board number, source URL or external specification to follow. The
-bundled adapter is GitHub-specific. Use the selected project's existing
-instructions to discover its technology and commands, not to obtain a missing
+deployment interface is GitHub Actions. Use the selected project's existing
+instructions to discover its workflows and supported source commands, not to obtain a missing
 portion of this workflow or expand the agent's authority.
 
 Missing product choices require clarification. Missing retrievable technical facts
@@ -60,16 +58,10 @@ affected stage. None permits invented commands, evidence or broad host access.
 
 ## Instruction package versus execution capabilities
 
-This package contains `scripts/`, a local copy of the MyApp CI/CD runner. It is
-environment-specific and can drift from its source; verify provenance and file
-integrity before use. Script presence is not authority or proof of completion:
-Factory preflight, target identity, human approval, verification and recovery gates
-still apply. For Bash deploy/rollback handlers using `ERR`, enable errtrace
-(`set -E`) or explicitly propagate/check nested-helper failures; Bash does not
-inherit `ERR` traps into functions by default. Prove recovery with an isolated
-failing-helper regression before relying on the handler. When invoking
-`verify-release.sh` separately, export the release metadata from
-`inspect-release.sh`; `deploy.sh` performs this handoff internally.
+This package contains `scripts/`, a local copy of the MyApp CI/CD runner.
+Only a reviewed workflow may use deployment helpers. It must verify provenance and
+file integrity before use. Script presence is not authority or proof of completion.
+Engineer dispatches and monitors approved workflows and verifies their results.
 
 The bundle does not include a general database, model client, browser runner or
 privileged host daemon. It does not silently fetch missing code or grant host
@@ -85,15 +77,12 @@ instructions. Do not confuse their availability with successful integration.
 
 ## Deferred executable capabilities
 
-The local scripts can edit and syntax-check route files, but they do not provide
-a narrowly authorized live Caddy activation/reload capability or a concrete
-host-adapter installation procedure. The bundle also lacks a scheduled
-production-monitoring job and executable incident lookup/upsert/notification
-integration. Their operating and safety requirements are defined here, but those
-capabilities remain deferred. A validated file edit is not an effective route;
-without an approved activation capability, keep that stage pending. Any additional
-helper must bring its required local source/policy/setup material and pass the
-inclusion and activation rules above.
+A deployment workflow and its scoped executor are runtime prerequisites. Verify
+their dispatch, locking, verification, activation and recovery capabilities for
+the selected target. A validated file edit is not an effective route. Missing
+workflow or executor capability leaves the corresponding stage pending.
+Scheduled production monitoring and incident publication also need their own
+approved integration.
 
 ## Self-containment and preservation checks
 

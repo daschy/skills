@@ -100,8 +100,7 @@ immutable artifact identity and any project-required target variants. Mutable
 aliases cannot silently select a different artifact after approval. Follow the
 project's version policy; do not add an extra version bump merely to trigger CI.
 
-For an explicitly approved image-only upgrade using the bundled GitHub adapter's
-`--preserve-prod-config` option,
+For an explicitly approved image-only upgrade through the Production workflow,
 require an app-changing merged PR and its immutable version newer than the actual
 production version. Verify both target platforms and OCI source, version and app
 content provenance; retain the existing production configuration and database.
@@ -122,9 +121,9 @@ before the first mutation; keep those originals through resume and recovery.
 Promote only approved non-secret configuration through the recorded environment
 mapping. Never promote dev credentials, data, logs, backups or state as config.
 
-Deploy only to the selected authorized production target using the project's
-scoped mechanism. Serialize shared routing/infrastructure changes, apply the
-required validation and reload procedure, and verify the effective result. Do not
+Dispatch or observe the reviewed Production workflow for the exact authorized
+target and image. Read back the run, approval gate, and result. The workflow
+serializes changes, validates and activates routing, and records the recovery snapshot. Do not
 expose a general host command capability to app code or a builder agent.
 
 ## Production verification and completion
@@ -164,7 +163,8 @@ a deployment acknowledgment or a build-only result cannot substitute.
 After verified production, clean only this story's obsolete owned dev resources
 according to project retention policy. Preserve evidence and required recovery
 material; never remove an approval-wait candidate or a newer run's resources.
-Reconcile ownership before any cleanup retry.
+Reconcile ownership before any cleanup retry. Dispatch the approved cleanup
+workflow for those resources and verify its run.
 
 Track cleanup and any configured catalog/dashboard synchronization separately.
 An explicitly noncritical failure is pending housekeeping, not failed production:
@@ -191,8 +191,8 @@ On failure:
    authority is recorded for this candidate and target.
 3. Check that the previous artifact/configuration exists and remains compatible
    with current data/schema. Honor the migration backup/recovery plan.
-4. If authority and safety are established, restore through the approved mechanism
-   and verify restored identity, configuration, health and critical journeys.
+4. If authority and safety are established, dispatch or observe the approved
+   recovery workflow. Verify restored identity, configuration, health, and critical journeys.
 5. Otherwise stop and report the unresolved state and required human action. Record
    the recovery result, pause further releases for the app, notify the user and never
    claim recovery succeeded without evidence.
@@ -243,9 +243,10 @@ unrelated project item cannot supply authorization for another story.
 - **Cancel:** stop further work, revoke unused release authority and preserve the
   branch, change request and evidence. Release ownership only after work is safely stopped and
   the final checkpoint is reconciled; cancellation does not authorize data deletion.
-- **In-flight production mutation:** reach a verified safe outcome or explicitly
-  report unresolved recovery. Do not call a run stopped merely because its agent
-  process ended, and do not interrupt halfway through a mutation to satisfy a label.
+- **In-flight deployment:** read back the exact workflow run and use only its
+  supported pause or cancel controls. Reach a verified safe outcome or report
+  unresolved recovery. An ended agent session does not stop a workflow.
+  Avoid interrupting an active mutation just to satisfy a label.
 
 ## Monitoring and incidents
 

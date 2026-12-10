@@ -5,7 +5,7 @@ license: UNLICENSED
 compatibility: Requires trusted app and tracker context, project-owned instructions, and explicitly authorized capabilities for each executed stage. Missing capabilities block that stage.
 metadata:
   author: "daschy, Hermes Agent"
-  version: "0.6.5"
+  version: "0.6.6"
   hermes-tags: "MyApps, Workflow, GitHub, Verification, Human-Approval"
 ---
 
@@ -22,10 +22,8 @@ approved project conventions or resolve material choices with the user; a bundle
 example is not a reason to choose a stack.
 
 This is a complete **workflow instruction package**, not a claim that integrations,
-automation or monitoring are installed. This package includes a project-specific
-MyApp CI/CD adapter under `scripts/`; it is optional execution support, not a
-universal command or release authority. Use it only when its contract matches the
-selected project and after the same stage-scoped gates. Read the [package
+automation or monitoring are installed. Deployment and rollback execute through
+the project's reviewed GitHub Actions workflows. Read the [package
 guide](references/package-guide.md) for bundle provenance, compatibility checks,
 operator inputs and capability boundaries. Do not rely on another skill, a fixed
 external repository/project, or prior conversation to fill in a missing instruction.
@@ -41,10 +39,15 @@ from trusted operator context rather than hardcoded here.
   waits. Queue later stories for that app; other eligible apps may continue.
   Serialize shared infrastructure mutations. Missing reliable coordination blocks
   concurrent mutation; a prose claim is not a lock.
+- **Deployment execution.** GitHub Actions runs all Dev and Production deployment,
+  activation, and rollback steps. Engineer dispatches authorized workflows or
+  observes automatic runs, verifies results, and reports evidence. The runner
+  owns deployment credentials and any downstream executor, such as Komodo.
+  An unavailable workflow blocks deployment. Engineer never substitutes SSH,
+  Compose, a direct control-plane call, or a bundled deployment script.
 - **App-owned methods.** Use the project's instructions and approved interfaces.
   Do not introduce a test runner, platform or controller merely to satisfy this
-  skill. An unsupported optional adapter is not a reason to change the app's stack
-  or waive a required gate.
+  skill. A missing workflow is a capability blocker.
 - **Capability-specific preflight.** Before each mutation, prove access to
   every distinct required service through its approved read-only interface, scoped
   to the active profile/runtime and exact host, repository and account. Prior-session
@@ -192,12 +195,8 @@ end-to-end and smoke tests from the exact issue/plan and add the test changes to
 the same PR. Use only the app's project-owned test tools. Read back the updated PR
 head before deploying it.
 
-With the bundled adapter, use
-`scripts/develop.sh <name> --branch <branch> --prepare-only` to create and push
-the PR without deploying to dev. QA adds its tests to that PR. Then read back the
-updated head and run the same command without `--prepare-only`; the helper
-fast-forwards its local branch to the remote PR head when safe, validates it, and
-deploys that exact candidate.
+Publish the candidate through the approved source interface, then read the PR
+head back after QA adds its tests. The Dev workflow deploys that exact revision.
 
 Keep app-specific specs, plans, runbooks and acceptance notes in the app's
 project-defined documentation directory; reserve repository-root `docs/` for
@@ -218,6 +217,10 @@ neither substitutes for the other.
 candidate revision, with actual work and outstanding issues recorded.
 
 ### 5. Publish a reviewed change and deploy that candidate to dev/test
+
+Follow the
+[Actions-managed Dev handoff](references/dev-deployment.md#actions-managed-dev-handoff)
+for dispatch, automatic deployment after merge, and resume.
 
 **Before startup**, read the
 [dev deployment preflight](references/dev-deployment.md#before-startup). After a
@@ -244,11 +247,10 @@ does not disable the runtime's approval enforcement.
 
 While QA or exact-head CI is pending, run read-only Dev preflight in parallel.
 Record the observed target identity, current binding, recoverable image, and
-inputs for the isolated build in the workflow record. Use inspection commands
-for this step: the bundled `develop.sh --prepare-only` can commit, push, and open
-a PR. Read back the candidate, binding, and recovery image before the swap. Deploy the exact PR head that includes
-QA's generated tests, not an earlier green revision. If the PR changes after
-deployment, deploy the new head before QA runs the tests.
+inputs for the isolated build in the workflow record. The deployment workflow
+rechecks the candidate, binding, and recovery image before switching the service.
+Dispatch the exact PR head that includes QA's generated tests. If the PR changes
+after deployment, verify the replacement head in Dev before QA runs the tests.
 
 Record the candidate handoff and pending steps. Promote only the approved
 non-secret configuration; environment credentials and application data remain in
@@ -394,12 +396,18 @@ remains at the approval wait. Never manufacture approval to continue.
 
 **Before any production action**, read
 [release, recovery and operator controls](references/release-and-controls.md).
-Use the project's approved merge, CI release-build and production deployment
-mechanisms. Before merge, the reviewed app PR must include a bump in the app's
+Use the project's approved merge and CI release-build mechanism. Dispatch or
+observe the reviewed Production deployment workflow for the exact release. Before merge, the reviewed app PR must include a bump in the app's
 project-designated package-version source to a new, unique SemVer. After every
 factory-managed app PR is merged, create a Git tag whose exact name is that version
 and whose target is the merge commit; read it back. A tag collision or uncertain
 tag write requires human resolution, and an override cannot waive the tag outcome.
+
+A merge may also trigger a Dev deployment for the changed apps. Follow that
+run as Dev evidence and resume it by run ID. Request the Production workflow
+separately for the exact release and
+wait for its human approval gate. Use the workflow runner for deployment and
+authorized recovery.
 
 Before production mutation, identify the exact target and verify that the previous
 artifact/configuration is a safe recovery target. Do not gate deployment on a

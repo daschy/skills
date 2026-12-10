@@ -1,5 +1,9 @@
 # Workflow record — minimum information, not a storage schema
 
+For every deployment and recovery workflow, record the run ID and URL, app,
+target, source commit, digest, request ID, authorization, and observed outcome.
+Engineer reconciles this run record before dispatching again.
+
 Reach this reference when accepting/resuming work or recording discovery, execution
 or verification. Use the project's existing trusted tracker, coordination and
 artifact facilities. This skill does not require a particular database, filename,

@@ -32,7 +32,7 @@ class PackageRenameTests(unittest.TestCase):
     def test_valid_complete_package(self):
         result = validator.inspect(self.package)
         self.assertEqual(result['package_files'], 28)
-        self.assertEqual(result['version'], '0.6.5')
+        self.assertEqual(result['version'], '0.6.6')
         self.assertEqual(result['local_links'], 40)
         self.assertEqual(result['section_links'], 18)
 
@@ -130,16 +130,26 @@ class PackageRenameTests(unittest.TestCase):
         self.assertIn('not an empty/free set', text)
         self.assertIn('fresh exact-target reads before retrying', text)
 
-    def test_local_adapter_is_optional_and_keeps_workflow_gates(self):
+    def test_legacy_helpers_are_runner_only_and_keep_workflow_gates(self):
         text = ' '.join((self.package / 'references/execution-playbook.md').read_text().split())
         for phrase in ('**inspected**', '**copied**', '**fixture-tested**', '**executed on the target**', '**integration-verified**', '**blocked**'):
             self.assertIn(phrase, text)
-        self.assertIn('These instructions do not bundle executable adapters or activate them.', text)
+        self.assertIn('These instructions do not install or activate a deployment workflow.', text)
         guide = ' '.join((self.package / 'references/package-guide.md').read_text().split())
         self.assertIn('local copy of the MyApp CI/CD runner', guide)
         self.assertIn('verify provenance and file integrity before use', guide)
         self.assertIn('Script presence is not authority or proof of completion', guide)
         self.assertIn('does not include a general database', guide)
+
+    def test_deployment_has_one_execution_boundary(self):
+        entry = ' '.join((self.package / 'SKILL.md').read_text().split())
+        self.assertIn('GitHub Actions runs all Dev and Production deployment', entry)
+        self.assertIn('An unavailable workflow blocks deployment', entry)
+        for path in self.package.rglob('*.md'):
+            text = path.read_text()
+            for direct_call in ('`deploy.sh`', '`develop.sh', '`rollback.sh`',
+                                'KOMODO_API_SECRET', 'KOMODO_API_KEY'):
+                self.assertNotIn(direct_call, text, str(path))
 
     def test_old_repository_paths_are_absent(self):
         for relative in (
@@ -221,7 +231,7 @@ class PackageRenameTests(unittest.TestCase):
             validator.inspect(self.package)
 
     def test_rejects_missing_explicit_version(self):
-        self.change_entry(lambda text: text.replace('  version: "0.6.5"\n', '', 1))
+        self.change_entry(lambda text: text.replace('  version: "0.6.6"\n', '', 1))
         with self.assertRaises(ValueError):
             validator.inspect(self.package)
 
